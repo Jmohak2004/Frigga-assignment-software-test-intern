@@ -1,0 +1,6 @@
+# CodeZero output channel: discovery truncation seen before sign-in (times are UTC)
+16:37:19.425  discovery: search stopped early — read 4000 directories. Narrow code0.repoScanRoots or lower code0.repoScanDepth.
+17:01:35.591  discovery: search stopped early — read 4000 directories. Narrow code0.repoScanRoots or lower code0.repoScanDepth.
+16:58:56.357  discovery: search stopped early — read 4000 directories. Narrow code0.repoScanRoots or lower code0.repoScanDepth.
+16:58:56.357  discovery: search stopped early — read 4000 directories. Narrow code0.repoScanRoots or lower code0.repoScanDepth.
+16:58:56.359  discovery: 5 local repositories (4 with a remote) in 184ms

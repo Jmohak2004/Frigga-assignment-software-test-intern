@@ -1,0 +1,46 @@
+# CodeZero output channel, complete session in which sign-in ended with 'Login timed out' (times are UTC)
+16:44:31.701  build: 2.3.5+53 (944a9ce)
+16:44:31.759  update: check failed — Not signed in to CodeZero.
+16:44:31.944  first run: opened the panel and the sidebar
+16:44:31.970  files: Sign in to CodeZero to see your organisation's repositories. (Not signed in to CodeZero.)
+16:44:32.233  discovery: 4 local repositories (2 with a remote) in 208ms
+16:44:32.283  agent: could not list repositories (Not signed in to CodeZero.)
+16:44:32.418  auth: checking (accounts=https://ai.frigga.cloud identity=https://auth.frigga.cloud/api/v1/identity)
+16:44:32.423  auth: signedOut
+16:44:33.061  files: Sign in to CodeZero to see your organisation's repositories. (Not signed in to CodeZero.)
+16:44:37.603  files: Sign in to CodeZero to see your organisation's repositories. (Not signed in to CodeZero.)
+16:44:39.698  files: Sign in to CodeZero to see your organisation's repositories. (Not signed in to CodeZero.)
+16:44:46.768  auth: checking (accounts=https://ai.frigga.cloud identity=https://auth.frigga.cloud/api/v1/identity)
+16:44:46.781  auth: signedOut
+16:44:46.782  allowance: could not be read (Not signed in to CodeZero.) — not blocking
+16:44:47.408  files: Sign in to CodeZero to see your organisation's repositories. (Not signed in to CodeZero.)
+16:46:28.292  auth: checking (accounts=https://ai.frigga.cloud identity=https://auth.frigga.cloud/api/v1/identity)
+16:46:28.308  auth: signedOut
+16:46:28.309  allowance: could not be read (Not signed in to CodeZero.) — not blocking
+
+# CodeZero output channel, session in which sign-in failed with 'Invalid URL'
+16:58:22.392  build: 2.3.5+53 (944a9ce)
+16:58:22.460  update: check failed — Not signed in to CodeZero.
+16:58:22.504  startup: opened the chat
+16:58:22.831  agent: could not list repositories (Not signed in to CodeZero.)
+16:58:23.026  auth: checking (accounts=not a url identity=https://auth.frigga.cloud/api/v1/identity)
+16:58:23.029  auth: signedOut
+16:58:23.030  discovery: 4 local repositories (3 with a remote) in 176ms
+16:58:43.492  auth: checking (accounts=not a url identity=https://auth.frigga.cloud/api/v1/identity)
+16:58:43.495  auth: signedOut
+16:58:43.511  allowance: could not be read (Not signed in to CodeZero.) — not blocking
+
+# CodeZero output channel, the timed session: started 17:11:26, ended 'Login timed out' about 20 minutes later
+17:11:15.367  build: 2.3.5+53 (944a9ce)
+17:11:15.411  update: check failed — Not signed in to CodeZero.
+17:11:15.454  startup: opened the chat
+17:11:15.934  agent: could not list repositories (Not signed in to CodeZero.)
+17:11:16.149  auth: checking (accounts=https://ai.frigga.cloud identity=https://auth.frigga.cloud/api/v1/identity)
+17:11:16.153  auth: signedOut
+17:11:16.155  discovery: 4 local repositories (3 with a remote) in 194ms
+17:12:24.982  auth: checking (accounts=https://ai.frigga.cloud identity=https://auth.frigga.cloud/api/v1/identity)
+17:12:24.986  auth: signedOut
+17:12:24.986  allowance: could not be read (Not signed in to CodeZero.) — not blocking
+17:13:41.296  auth: checking (accounts=https://ai.frigga.cloud identity=https://auth.frigga.cloud/api/v1/identity)
+17:13:41.302  auth: signedOut
+17:13:41.304  allowance: could not be read (Not signed in to CodeZero.) — not blocking

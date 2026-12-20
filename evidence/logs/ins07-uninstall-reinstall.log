@@ -1,0 +1,23 @@
+2026-12-20 22:37:27 IST
+$ code --install-extension frigga.code0
+Installing extensions...
+Installing extension 'frigga.code0'...
+Extension 'frigga.code0' v2.3.5 was successfully installed.
+$ code --list-extensions --show-versions
+frigga.code0@2.3.5
+$ code --uninstall-extension frigga.code0
+Uninstalling frigga.code0...
+Extension 'frigga.code0' was successfully uninstalled!
+$ code --list-extensions --show-versions
+(end of list)
+~/.code0 after uninstall and restart:
+agents
+agents.json
+plans
+scratch
+$ code --install-extension frigga.code0
+Installing extensions...
+Installing extension 'frigga.code0'...
+Extension 'frigga.code0' v2.3.5 was successfully installed.
+$ code --list-extensions --show-versions
+frigga.code0@2.3.5

@@ -1,0 +1,6 @@
+run 1 23:02:31 before switching away: screen='Waiting for you to finish signing in in your browser…' auth-checks=2 listener=[127.0.0.1:60322 ]
+run 1 23:02:52 while away:            screen='Waiting for you to finish signing in in your browser…' auth-checks=2
+run 1 23:02:58 after coming back:     screen='Waiting for you to finish signing in in your browser…' auth-checks=2 listener=[127.0.0.1:60322 ]
+run 2 23:03:30 before switching away: screen='Your repository history, and an assistant that knows every o' auth-checks=2 listener=[127.0.0.1:60362 ]
+run 2 23:03:50 while away:            screen='Your repository history, and an assistant that knows every o' auth-checks=2
+run 2 23:03:57 after coming back:     screen='Your repository history, and an assistant that knows every o' auth-checks=2 listener=[127.0.0.1:60362 ]

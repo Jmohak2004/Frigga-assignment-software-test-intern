@@ -1,0 +1,5 @@
+2026-12-20 22:33:49.427 [error] TypeError: Cannot read properties of undefined (reading 'toLowerCase')
+	at Mm (<sandbox>/ext/frigga.code0-2.3.5/dist/extension.js:79:17971)
+	at lQ (<sandbox>/ext/frigga.code0-2.3.5/dist/extension.js:1043:10914)
+	at <sandbox>/ext/frigga.code0-2.3.5/dist/extension.js:1069:2599
+	at async zh._executeContributedCommand (file:///Applications/Visual%20Studio%20Code.app/Contents/Resources/app/out/vs/workbench/api/node/extensionHostProcess.js:168:49474) code0.openRepoGraph {"value

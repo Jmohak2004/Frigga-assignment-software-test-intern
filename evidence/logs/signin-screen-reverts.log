@@ -1,0 +1,5 @@
+run 1 23:06:46 before Refresh Files: screen='Waiting for you to finish signing in in your ' listeners=[127.0.0.1:60506 ]
+run 1 23:06:53 after Refresh Files:  screen='Your repository history, and an assistant tha' listeners=[127.0.0.1:60506 ]
+run 2 23:07:41 before Refresh Files: screen='Waiting for you to finish signing in in your ' listeners=[127.0.0.1:60545 ]
+run 2 23:07:47 after Refresh Files:  screen='Your repository history, and an assistant tha' listeners=[127.0.0.1:60545 ]
+after pressing Sign in again: screen='Waiting for you to finish signing in in your ' listeners=[127.0.0.1:60558 ]
