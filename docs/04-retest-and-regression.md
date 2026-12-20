@@ -39,4 +39,4 @@ no fix verification. What was repeated, and why, is below.
 ## Regression suite for the next build
 
 Run in this order after any new version: INS-01, INS-02, INS-08, ONB-02, ONB-03, ONB-04, ONB-09, ONB-10, REP-05,
-ERR-04, ERR-05, ERR-09, USE-01. Signed in, add ONB-06, ONB-07, REP-01, REP-04, FIL-05, FIL-06, GIT-01 and ERR-08. With a chat provider, add FIL-02, XFM-02 and FUP-02.
+ERR-04, ERR-05, ERR-09, USE-01. Signed in, add ONB-06, ONB-07, REP-01, REP-04, FIL-05, FIL-06, GIT-01 and ERR-08. With a chat provider, add FIL-02, XFM-02, FUP-02, ACC-02, ACC-03 and ACC-04.

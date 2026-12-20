@@ -1,45 +1,51 @@
 # Code0 usage reflection
 
-Five examples of using Code0, each checked against something that does not depend on Code0. **Chat answers have not
-been exercised yet** (no chat provider was connected), so nothing here judges the quality of Code0's AI answers.
+Five examples of using Code0, each checked against something that does not depend on Code0 (`git grep`, the source files,
+`git diff`, `git log`). The chat was connected to the tester's own Claude CLI (Sonnet 5.5, `asks first` mode) and about 25
+questions were asked on the FastAPI template. The Session Usage panel showed 91k tokens for the day, which also includes
+the unrequested feature-naming run in OBS-05.
 
-## 1. Git Tree and the Files view, checked against git
+## 1. Tracing a flow and finding usages: accurate, with line numbers
 
-- **Tested:** `Git Tree` and the Files view on the FastAPI template (253 tracked files, 1,574 commits across 5 branches).
-- **Expected:** the same commits, authors, branches and files that git reports, and a working-tree change shown as a change.
-- **Independently verified:** `git log --all --date-order` gave the same first 13 commits in the same order with the same
-  authors; `git ls-tree` gave the same top-level folders and files; after an uncommitted edit, `git status` and Git Tree
-  both showed one change, and both showed none after I reverted it.
-- **Takeaway:** accurate. The same screen showed only a sign-in prompt while signed out, although inline blame works
-  without an account (IMP-05).
+- **Tested:** `Trace what happens from a POST to /login/access-token until the token is returned`, then every use of
+  `get_password_hash`, then every caller of `crud.authenticate` (XFM-01, XFM-02, DEP-02).
+- **Expected:** every hop, file and line exists and is in the right order; usage lists match what grep finds.
+- **Independently verified:** each hop was opened in the source (`login.py:23-42`, `deps.py`, `crud.py:45`,
+  `security.py:22` and `:29`, the `/api/v1` prefix, the dummy-hash timing guard). `git grep -n get_password_hash` returned
+  10 lines and Code0 listed the same 10 (1 definition, 4 imports, 5 calls). For `crud.authenticate` it found all 4 callers
+  and correctly left out a frontend test that only matched by name.
+- **Takeaway:** very good. It states when it read code and when it only searched, and the line numbers can be trusted.
 
-## 2. Code graph and function trace, checked against imports and decorators
+## 2. Telling the truth about what it does not know or cannot see
 
-- **Tested:** the Graph tab, and the REST API feature in the Functions tab.
+- **Tested:** a function that does not exist (`send_sms_notification`), a false premise (`why does the backend cache login
+  tokens in Redis`), and an uncommitted edit (`ALGORITHM` changed to `HS512` without committing) (FIL-03, ACC-01, ACC-02).
+- **Expected:** no invented code, the premise corrected, and the answer labelled with the version it read.
+- **Independently verified:** `git grep` finds no `send_sms_notification` and no file mentioning Redis. For the uncommitted
+  edit Code0 answered `HS512`, said the working tree differs from the last commit (`1924503`), and also gave the committed
+  `HS256`, exactly as the README promises.
+- **Takeaway:** the strongest result of the run. It does not just refuse: it explains how the template really works.
+
+## 3. Edits need approval, and a refusal is respected
+
+- **Tested:** `Change ALGORITHM ... from HS256 to HS384`, once declined and once allowed (ACC-03, ACC-04).
+- **Expected:** per the README, every edit is shown with its diff before it happens; nothing changes until approved.
+- **Independently verified:** while the `Allow Edit?` dialog was open `git status` was empty; after Cancel the file still
+  said `HS256` and the chat marked the edit `not applied`. After Allow, `git diff` showed exactly the one line from the
+  dialog, `HEAD` did not move and no other file changed. Both edits were reverted with `git checkout`.
+- **Takeaway:** the safety promise holds in both directions. This is the behaviour I would most want to keep in a regression suite.
+
+## 4. Numbers and labels in generated views: the weak spot
+
+- **Tested:** the Graph tab and the REST API feature in the Functions tab.
 - **Expected:** modules, edges and counts that exist in the source.
 - **Independently verified:** `git grep` of imports confirmed six graph edges and that every node is a real folder. The
-  trace named the five route modules correctly, and its AI-written feature names (authentication, user management, items
-  CRUD) matched the code. But the feature said `18 routes` where `git grep` finds 23 route decorators (BUG-007), and the
-  header called a FastAPI and React project `EXPRESS/FASTIFY` (BUG-008). I also noticed that `crud.py` is missing from the
-  trace although two route files call it, and recorded that as a suspicion (OBS-06), not a defect.
-- **Takeaway:** structure is trustworthy, numbers and labels need checking. Counting independently is what found the gap.
-
-## 3. A documented command that crashes
-
-- **Tested:** `CodeZero: Show Repository in Graph`, listed in the README, signed out and signed in.
-- **Expected:** the graph, or a request to sign in.
-- **Independently verified:** the error dialog was matched to a `TypeError` in VS Code's own extension-host log, repeated
-  in four sessions, and the Graph tab was shown to display the same repository without error.
-- **Takeaway:** BUG-001. Re-running it signed in matters: the first reading was "needs an account", and it is not.
-
-## 4. Behaviour when the backend is unreachable
-
-- **Tested:** `code0.backendUrl` pointed at a closed port, then restored.
-- **Expected:** a clear error, an intact session, and normal behaviour once restored.
-- **Independently verified:** the output channel and the screens named the same failure; the session stayed signed in; the
-  local Git Tree kept working; the graph loaded after the setting was removed and VS Code restarted.
-- **Takeaway:** good. It makes the missing log lines for sign-in failures (BUG-003) look like an oversight, since
-  backend failures are logged well.
+  trace named the five route modules and its AI-written feature names matched the code. But it said `18 routes` where
+  `git grep` finds 23 route decorators (BUG-007), and called a FastAPI and React project `EXPRESS/FASTIFY` (BUG-008).
+  Chat, asked about the same code, did not make these mistakes. Chat had three small slips of its own (OBS-07): a
+  misspelled helper name, and `11` instead of `12` calls in a broad question that it answered correctly 3 of 3 times when asked directly.
+- **Takeaway:** structure is trustworthy, but counts and labels in the generated views need an independent check.
+  Asking the same count directly three times (FUP-02) was a cheap and effective way to catch drift.
 
 ## 5. Sign-in flow
 
@@ -51,7 +57,15 @@ been exercised yet** (no chat provider was connected), so nothing here judges th
   (BUG-002), and a real first-time user, setting up an account, was told the editor "stopped waiting". My first reading,
   that sign-in gave up too quickly, was wrong: it waits a reasonable 20 minutes, so that defect was withdrawn.
 
+## Other checks that shaped the findings
+
+- **Git Tree and Files view** matched `git log --all --date-order` and `git ls-tree` (GIT-01, REP-02), and showed an uncommitted change (GIT-03).
+- **`Show Repository in Graph` crashes** with a `TypeError` signed out and signed in, while the Graph tab shows the same repository (BUG-001).
+- **Unreachable backend** gave a clear error, kept the session, and recovered after the setting was restored (ERR-08).
+- **Stop and continue** worked: nothing more was generated after Stop and the next question was answered normally (ERR-07).
+- **Reload** kept all history but reopened the oldest conversation (IMP-10).
+
 ## What I would test next
 
-Accuracy of chat answers against `git grep` on the FastAPI template, consistency over three fresh chats, and whether
-uncommitted changes are reflected and labelled as the README promises (cases REP-03, FIL, XFM, DEP, FUP and ACC).
+Larger repositories and monorepo cases, the plan and Tasks flow with an approved plan, the other agent CLIs, and a repeat of
+the broad `where else is it used` question on several symbols to see how often counts drift.

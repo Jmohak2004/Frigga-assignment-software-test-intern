@@ -12,7 +12,7 @@
 | Code0 extension | `frigga.code0` 2.3.5, build 53 (944a9ce), installed from the Marketplace |
 | Default browser | Safari |
 | Authentication | Signed out for the first part of the run, then signed in with a Frigga account in an organisation (browser step done by the tester) |
-| Chat provider | None connected yet. The Claude CLI is installed and selected by default in Code0 |
+| Chat provider | The tester's own Claude CLI, selected by default in Code0 (Sonnet 5.5, `asks first`), used with the tester's permission. About 25 questions were sent |
 
 Code0 link: <https://marketplace.visualstudio.com/items?itemName=frigga.code0>
 
