@@ -1,6 +1,6 @@
 """Test case definitions, derived from the published README and manifest of Code0 2.3.5.
 
-Only the design lives here. Execution results are in test-cases/results.json so that
+Only the design lives here. Execution results are in results.py so that
 a re-run never rewrites what a case expects.
 """
 
@@ -189,9 +189,13 @@ CASES = [
          "The modified file and its diff are shown"),
 
     # Added from exploratory testing (not part of the initial design)
-    case("ONB-09", "P2", "Exploratory", "A pending sign-in waits as long as the screen promises",
-         CLEAN, ["Run `CodeZero: Sign In`", "Leave the browser page without completing it", "Note what the CodeZero tab says and when it changes"],
-         "The attempt stays open, or the screen states the time limit up front"),
+    case("ONB-09", "P2", "Exploratory", "A pending sign-in survives other actions in VS Code",
+         CLEAN, ["Run `CodeZero: Sign In` and leave the browser page unfinished", "Run `CodeZero: Refresh Files`",
+                 "Read the CodeZero tab and check the callback listener with `lsof -nP -iTCP -sTCP:LISTEN`"],
+         "The waiting screen stays until sign-in completes, is cancelled or times out"),
+    case("ONB-11", "P3", "Exploratory", "A sign-in that is never completed ends cleanly",
+         CLEAN, ["Run `CodeZero: Sign In`", "Leave the browser page uncompleted and wait"],
+         "After a reasonable limit the attempt ends, the listener closes and a message says it timed out"),
     case("ONB-10", "P3", "Exploratory", "Sign Out when nobody is signed in",
          CLEAN, ["Run `CodeZero: Sign Out`", "Confirm any prompt"],
          "Reports that no account is signed in; no confirmation and no success message"),
