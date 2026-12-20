@@ -14,18 +14,20 @@ Practical assessment for the Software Test Engineer Intern role at Frigga Cloud,
 
 ## Results
 
-**54 test cases: 18 Pass, 11 Fail, 25 Blocked. 6 defects, 8 usability improvements, 2 feature requests.**
+**57 test cases: 28 Pass, 15 Fail, 14 Blocked. 8 defects, 9 usability improvements, 2 feature requests.**
 The defects to read first:
 
 - [BUG-001](bug-reports/BUG-001.md): a documented command fails with a raw JavaScript `TypeError`.
 - [BUG-002](bug-reports/BUG-002.md): a live sign-in attempt is shown as not started, inviting the user to break it.
 - [BUG-003](bug-reports/BUG-003.md): sign-in failures are missing from the log that the README tells users to check.
+- [BUG-007](bug-reports/BUG-007.md): the Functions tab reports 18 routes where the source has 23.
 
 ## Scope reached
 
-Installation, onboarding, configuration, commands and error handling were tested **signed out**.
-Sign-in was not completed, so repository indexing, chat, function tracing and the code graph are
-**not tested**. Those cases are written, marked Blocked, and ready to run.
+Installation, onboarding, configuration, commands, error handling, repository indexing, the Files view, the code graph,
+function tracing and Git Tree were tested, first signed out and then signed in on the FastAPI template.
+**Chat answers are not tested yet**, because no chat provider was connected. Those 14 cases are written, marked Blocked,
+and ready to run.
 
 The repository opened inside Code0 is only a test fixture and is not itself being assessed.
 

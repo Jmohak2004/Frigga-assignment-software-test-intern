@@ -10,6 +10,9 @@ no fix verification. What was repeated, and why, is below.
 | BUG-001 | No folder open | Same window again, then after restart with a Git folder open | Reproduced 3 of 3 |
 | BUG-002 | Screen reset on its own during a timed run | Two controlled runs using `Refresh Files`, each after a restart | Reproduced 2 of 2 |
 | BUG-003 | `Invalid URL` failure | Two `Login timed out` failures, separate sessions | None is logged |
+| BUG-001 | Three signed-out runs | Two more signed in, with the repository indexed, the second after a restart | Reproduced 5 of 5 |
+| BUG-007 | First look at the Functions tab | After a restart | Same count (18) both times |
+| BUG-008 | First look at the Functions tab | After a restart | Same label both times |
 | BUG-004 | Profile t1 | After restart, new profile | Reproduced |
 | BUG-005 | Profile t1 | After restart, new profile | Reproduced |
 
@@ -19,6 +22,7 @@ no fix verification. What was repeated, and why, is below.
 | --- | --- | --- |
 | Added `code0.repoScanExclude` for personal folders | First launch, checked the discovery log | Repositories found fell from 85 to 4; first launch behaved as before |
 | Uninstalled and reinstalled Code0 | Activity Bar icon and sign-in tab | Both return (INS-08) |
+| Set `code0.backendUrl` to an unreachable address, then restored it and restarted | Graph, Functions, Git Tree, session state | Clear errors while unreachable, normal graph after restoring (ERR-08) |
 | Fixed the test driver (it could press a focused button when the palette had not opened) | Git Tree and view commands | An apparent "Git Tree starts a sign-in" result did not reproduce and was discarded |
 
 ## Results discarded rather than reported
@@ -35,4 +39,4 @@ no fix verification. What was repeated, and why, is below.
 ## Regression suite for the next build
 
 Run in this order after any new version: INS-01, INS-02, INS-08, ONB-02, ONB-03, ONB-04, ONB-09, ONB-10, REP-05,
-ERR-04, ERR-05, ERR-09, USE-01. Once signed in, add ONB-06, ONB-07, REP-01, FIL-02, XFM-02 and FUP-02.
+ERR-04, ERR-05, ERR-09, USE-01. Signed in, add ONB-06, ONB-07, REP-01, REP-04, FIL-05, FIL-06, GIT-01 and ERR-08. With a chat provider, add FIL-02, XFM-02 and FUP-02.

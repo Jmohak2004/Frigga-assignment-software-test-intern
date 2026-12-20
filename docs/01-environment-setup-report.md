@@ -11,8 +11,8 @@
 | VS Code | 1.151.1 (5333c1dd) |
 | Code0 extension | `frigga.code0` 2.3.5, build 53 (944a9ce), installed from the Marketplace |
 | Default browser | Safari |
-| Authentication | Signed out. Sign-in was started but never completed, so no account was connected |
-| Chat provider | None connected |
+| Authentication | Signed out for the first part of the run, then signed in with a Frigga account in an organisation (browser step done by the tester) |
+| Chat provider | None connected yet. The Claude CLI is installed and selected by default in Code0 |
 
 Code0 link: <https://marketplace.visualstudio.com/items?itemName=frigga.code0>
 
@@ -25,7 +25,7 @@ Code0 link: <https://marketplace.visualstudio.com/items?itemName=frigga.code0>
 
 The selected repository was chosen because it has Python and TypeScript, HTTP routes, database models and
 frontend-to-backend calls, which gives Code0's cross-file and dependency features something real to be right
-or wrong about. It has been cloned but **not yet explored with Code0**, because that needs a signed-in account.
+or wrong about. It was added to the organisation's graph and indexed at that commit (220 files, 591 symbols).
 
 ## Setup steps performed
 
@@ -35,7 +35,8 @@ or wrong about. It has been cloned but **not yet explored with Code0**, because 
    extensions could not affect results.
 3. Opened the CodeZero view and ran the signed-out test cases.
 4. Started sign-in. The browser opens `https://ai.frigga.cloud/` using an authorisation-code flow with PKCE, and
-   returns to a listener on `127.0.0.1`.
+   returns to a listener on `127.0.0.1`. The first attempts timed out while the account was being created; a later one succeeded.
+5. Reopened VS Code on the FastAPI template, added it to the graph and ran the signed-in cases.
 
 ## Settings changed from default
 
@@ -45,7 +46,14 @@ or wrong about. It has been cloned but **not yet explored with Code0**, because 
 | `window.dialogStyle: custom` | Make dialogs visible in screenshots |
 | `code0.repoScanExclude` | Keep the tester's personal repositories out of the test. Code0 searches the real home folder even when `HOME` is redirected |
 
-Individual cases change one further setting where their steps say so.
+Individual cases change one further setting where their steps say so (`code0.accountsUrl`, `code0.backendUrl`,
+`code0.repoScanRoots`, `code0.repoScanDepth`); each was restored afterwards.
+
+Opening the template made VS Code offer the workspace's recommended extensions, and they were installed in the isolated
+profile (Python, Ruff, Biome, Tailwind CSS, Playwright, GitHub Actions and others). They are unrelated to Code0. BUG-001
+was reproduced both before and after they were installed.
+
+The template's own `.claude` and `.agents` folders are part of the repository and were left untouched.
 
 ## How the UI was driven
 

@@ -81,6 +81,11 @@ for f in ROOT.rglob("*.md"):
     for target in re.findall(r"\]\((?!https?:|#)([^)]+)\)", text):
         check((f.parent / target).exists(), f"broken link in {f.relative_to(ROOT)}: {target}")
 
+readme = (ROOT / "README.md").read_text(encoding="utf-8")
+counts = [sum(1 for r in RESULTS.values() if r["status"] == s) for s in ("Pass", "Fail", "Blocked")]
+check(f"{len(ids)} test cases: {counts[0]} Pass, {counts[1]} Fail, {counts[2]} Blocked. {len(BUGS)} defects, {len(IMPROVEMENTS)} usability" in readme,
+      "README result counts are stale")
+
 # the office files are binary, so look inside them too
 pdf = ROOT / "submission" / "Code0_QA_Report.pdf"
 if pdf.is_file():
