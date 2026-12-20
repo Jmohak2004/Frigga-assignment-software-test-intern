@@ -1,7 +1,7 @@
 """Defects, usability improvements, feature requests and unconfirmed observations."""
 
 ENVIRONMENT = ("Code0 (CodeZero AI IDE) 2.3.5 build 53 (944a9ce); VS Code 1.151.1 arm64; macOS 26.6.2 (25G83), "
-               "Apple M4; default browser Safari; isolated profile and HOME; signed out")
+               "Apple M4; default browser Safari; isolated profile and HOME; signed out unless stated")
 
 BUGS = [
     dict(
@@ -15,11 +15,14 @@ BUGS = [
         actual="Modal error: `Command 'CodeZero: Show Repository in Graph' resulted in an error - Cannot read "
                "properties of undefined (reading 'toLowerCase')`. The extension-host log records a TypeError in the "
                "`code0.openRepoGraph` handler.",
-        reproducibility="Every attempt: 3 of 3, across two VS Code restarts, with and without a folder open.",
-        workaround="Run `CodeZero: Graph` or `CodeZero: Open Repository Graph`, which do not throw.",
-        notes="Verified signed out only. To be re-run after sign-in; if it still throws, raise to S2.",
+        reproducibility="Every attempt: 5 of 5 (3 signed out, 2 signed in with the repository indexed), across 4 VS Code sessions.",
+        workaround="Open the Graph tab or run `CodeZero: Open Repository Graph`, which show the repository without error.",
+        notes="Signed in with the repository indexed, the error is identical. The Graph tab loads the same repository fine, so "
+              "the impact is one palette entry and the severity stays S3. VS Code's own log shows the command receiving an "
+              "extension-identifier object (`{\"value\":\"frigga.code0\"}`) as its argument.",
         evidence=["graph/show-repository-in-graph-folder-open.png", "graph/bug-show-in-graph-no-folder.png",
-                  "logs/show-repository-in-graph-stacktrace.txt", "graph/open-repository-graph-folder-open.png"],
+                  "logs/show-repository-in-graph-stacktrace.txt", "graph/open-repository-graph-folder-open.png",
+                  "graph/bug-show-repository-in-graph-signed-in.png", "logs/show-repository-in-graph-signed-in-stacktrace.txt"],
     ),
     dict(
         id="BUG-002", severity="S3 Moderate", priority="P2", cases=["ONB-09"],
@@ -109,6 +112,38 @@ BUGS = [
         evidence=["usability/ins04-search-code-space-zero.png", "usability/ins04-search-codezero.png",
                   "errors/onb08-indexing-status.png"],
     ),
+    dict(
+        id="BUG-007", severity="S3 Moderate", priority="P3", cases=["FIL-05"],
+        title="The REST API feature reports 18 routes; its entry files contain 23",
+        description="The README says the index catalogues HTTP routes, and the Functions tab shows a route count next to each "
+                    "feature. The number is lower than the routes in the source, so the catalogue looks complete when it is not. "
+                    "Signed in, with the FastAPI template indexed at 19245037d83a.",
+        steps=["Signed in, open the FastAPI template and run `CodeZero: Functions`",
+               "Read the route count on the `REST API Endpoints` feature (5 entry files: login, items, utils, users, private)",
+               "In a terminal, run `git grep -hE '@router\\.(get|post|put|patch|delete)' -- backend/app/api/routes | wc -l`"],
+        expected="A count equal to the routes in the entry files shown, or a note on what is excluded.",
+        actual="The feature shows `18 routes`. git reports 5 + 5 + 1 + 10 + 2 = 23 route decorators. Excluding the one route "
+               "mounted only when the environment is local gives 22. No rule I tried yields 18.",
+        reproducibility="2 of 2, the second after a restart.",
+        workaround="Count routes with `git grep`.",
+        notes="The feature names and entry files are correct, so the gap is in the number. Which 5 routes are missing was not determined.",
+        evidence=["functions/fil04-functions-rest-api-trace.png"],
+    ),
+    dict(
+        id="BUG-008", severity="S4 Minor", priority="P3", cases=["FIL-06"],
+        title="The Functions header names the stack as `EXPRESS/FASTIFY` for a FastAPI and React repository",
+        description="The label above the feature list names a framework family that the repository does not use. A reader would "
+                    "conclude Code0 misread the project.",
+        steps=["Signed in, open the FastAPI template and run `CodeZero: Functions`",
+               "Read the header above the feature list",
+               "Run `git grep -iE '\\b(express|fastify)\\b'` outside lock files and release notes"],
+        expected="A label that names FastAPI and React, or no label.",
+        actual="`23 FEATURES - EXPRESS/FASTIFY`. The backend imports `fastapi`; no tracked source or dependency file mentions Express or Fastify.",
+        reproducibility="2 of 2, the second after a restart.",
+        workaround="None needed; the features themselves are listed correctly.",
+        notes="The route extraction itself worked for this FastAPI code, so this looks like a labelling error.",
+        evidence=["functions/fil04-functions-feature-list-framework-label.png"],
+    ),
 ]
 
 IMPROVEMENTS = [
@@ -117,9 +152,10 @@ IMPROVEMENTS = [
     ("IMP-03", "`CodeZero: Git Tree` toggles the tab closed when already active. Make palette commands always show, and keep toggling to tab icons", "GIT-04"),
     ("IMP-04", "Show the address being opened on the waiting screen, so a wrong self-hosted URL is visible", "ERR-01"),
     ("IMP-05", "Let the local Git Tree work without an account (inline blame already does), or say in the README that it needs one", "GIT-01"),
-    ("IMP-06", "Surface `search stopped early` next to the repository list, not only in the output channel (UI behaviour still to be verified signed in)", "USE-02"),
+    ("IMP-06", "Surface `search stopped early` next to the repository list, not only in the output channel (confirmed signed in: the Files view shows no warning)", "USE-02"),
     ("IMP-07", "Name the offending setting in `sign-in failed: Invalid URL`", "ERR-02"),
     ("IMP-08", "State the 20-minute limit on the sign-in waiting screen, which currently says `You can take your time`", "ONB-11"),
+    ("IMP-09", "Say that a repository's remote has no commits yet, and that a first push is needed, instead of `Will retry: the remote did not say which branch is its default`", "ERR-10"),
 ]
 
 FEATURE_REQUESTS = [
@@ -134,4 +170,8 @@ OBSERVATIONS = [
     ("OBS-03", "While signed out the output channel logs telemetry send retries reporting `0 turn(s) held`."),
     ("OBS-04", "`Chat` and `Open Chat` are two palette entries for what looks like the same action; "
                "`Re-index a Repository` is missing from the README command table."),
+    ("OBS-05", "Opening a feature in the Functions tab runs the user's own coding agent to name it, which spends their subscription; "
+               "the only warning is the small text `Runs on your own coding agent` above the list."),
+    ("OBS-06", "The REST API trace lists `__init__.py` but no `crud.py`, although `login.py` and `users.py` call `crud.*` after `from app import crud`. "
+               "A `from package import module` may be resolved to the package. Not confirmed, because the trace's resolution rules are undocumented."),
 ]
