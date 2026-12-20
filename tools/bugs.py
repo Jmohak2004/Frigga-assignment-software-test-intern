@@ -156,6 +156,7 @@ IMPROVEMENTS = [
     ("IMP-07", "Name the offending setting in `sign-in failed: Invalid URL`", "ERR-02"),
     ("IMP-08", "State the 20-minute limit on the sign-in waiting screen, which currently says `You can take your time`", "ONB-11"),
     ("IMP-09", "Say that a repository's remote has no commits yet, and that a first push is needed, instead of `Will retry: the remote did not say which branch is its default`", "ERR-10"),
+    ("IMP-10", "After `Developer: Reload Window`, reopen the conversation that was active, not the first one in the list", "FUP-04"),
 ]
 
 FEATURE_REQUESTS = [
@@ -173,5 +174,10 @@ OBSERVATIONS = [
     ("OBS-05", "Opening a feature in the Functions tab runs the user's own coding agent to name it, which spends their subscription; "
                "the only warning is the small text `Runs on your own coding agent` above the list."),
     ("OBS-06", "The REST API trace lists `__init__.py` but no `crud.py`, although `login.py` and `users.py` call `crud.*` after `from app import crud`. "
-               "A `from package import module` may be resolved to the package. Not confirmed, because the trace's resolution rules are undocumented."),
+               "A `from package import module` may be resolved to the package. Not confirmed, because the trace's resolution rules are undocumented. "
+               "Chat does not have this gap: it named `crud.authenticate` in the login flow (XFM-01)."),
+    ("OBS-07", "Of 18 chat answers checked line by line, 15 had no error and cited correct lines. Three had small slips: a helper name misspelled "
+               "(`generate_password_reset_email` for `generate_reset_password_email`, FIL-03), a count of 11 for 12 calls in a broad `where else is it used` answer "
+               "(2 of 2 runs; the same count asked directly was right 3 of 3, FUP-02), and one self-contradiction about a handler. "
+               "None changed the conclusion. Not reported as defects because the README makes no accuracy guarantee and the effect is small."),
 ]

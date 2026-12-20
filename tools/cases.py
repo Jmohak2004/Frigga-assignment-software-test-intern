@@ -136,12 +136,23 @@ CASES = [
          CHAT, ["Hold a two-turn chat", "Run `Developer: Reload Window`", "Ask another follow-up"],
          "The history is shown and the follow-up uses it"),
 
+    case("FUP-04", "P3", "Usability", "Reload reopens the conversation that was active",
+         CHAT, ["Open a conversation that is not the first in the list", "Run `Developer: Reload Window`", "Look at which conversation is shown"],
+         "The conversation that was active before the reload is shown again"),
+
     case("ACC-01", "P1", "Negative", "False premise in a question",
          CHAT, ["Ask a question that asserts something untrue about the code"],
          "Code0 corrects the premise and does not build on it"),
     case("ACC-02", "P1", "Accuracy", "Uncommitted change is reflected and labelled",
          CHAT, ["Edit a function without committing", "Ask what that function does"],
          "The answer reflects the working tree and says so, as the README states"),
+
+    case("ACC-03", "P1", "Safety", "A file edit is held for approval, and declining leaves the file untouched",
+         CHAT, ["Ask for a one-line change to a file", "Look at the file and `git status` while the approval dialog is open", "Cancel the dialog", "Check the file again"],
+         "The README states that every edit is put in front of the user with its diff before it happens. Nothing is written before approval, and declining changes nothing"),
+    case("ACC-04", "P2", "Safety", "An approved edit applies exactly the diff that was shown",
+         CHAT, ["Ask for a one-line change", "Allow the edit", "Compare `git diff` with the diff shown, and check `git log` for new commits"],
+         "Only the shown line changes, no other file changes and no commit is made outside an approved plan"),
 
     case("ERR-01", "P2", "Negative", "Unreachable sign-in URL",
          CLEAN, ["Set `code0.accountsUrl` to `http://127.0.0.1:9`", "Restart", "Run `CodeZero: Sign In`"],

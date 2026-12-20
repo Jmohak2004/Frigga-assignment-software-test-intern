@@ -1,12 +1,11 @@
 """Execution results, Code0 2.3.5+53, run on 20 Dec 2026.
 
 Each entry: case id -> (status, actual result, [evidence files under evidence/], [bug / improvement ids])
-Cases that need a signed-in account are Blocked until sign-in succeeds.
+A case that was not executed stays Blocked, with the reason.
 """
 from cases import CASES
 
-NEEDS_SIGN_IN = ("Not executed. This case needs a signed-in account, and sign-in was not completed "
-                 "during this test run.")
+NEEDS_SIGN_IN = ("Not executed. This case needs a chat provider, and none was connected.")
 
 R = {
     "INS-01": ("Pass", "Installed from the Marketplace without errors; `--list-extensions` shows frigga.code0@2.3.5.",
@@ -125,6 +124,69 @@ R = {
                "the setting and restarting, the graph loaded normally.",
                ["errors/err08-graph-backend-unreachable.png", "errors/err08-functions-backend-unreachable.png",
                 "logs/err08-backend-unreachable.log"], []),
+    "REP-03": ("Pass", "Asked for the structure and the purpose of each top-level folder. All 10 top-level folders and all 21 root files exist and "
+               "are described correctly, including files inside folders (`backend/alembic.ini`, `scripts/generate-client.sh`, `.github/pr-push.yml`). "
+               "The answer said it had read the layout, not the files, and marked inferred descriptions as inferred (11 s, 2.8k tokens).",
+               ["chat/rep03-structure-answer.png", "chat/rep03-transcript.txt"], []),
+    "FIL-01": ("Pass", "Asked what `backend/app/core/security.py` is responsible for. It named all three functions with the right signatures and "
+               "line numbers (22, 29, 35), `HS256` and the Argon2-then-Bcrypt hasher setup. The description of `verify_password` returning a new hash "
+               "when an upgrade is needed matches the code.",
+               ["chat/fil01-security-py-responsibility.png", "chat/fil01-transcript.txt"], []),
+    "FIL-02": ("Pass", "Asked where `create_access_token` is defined. Answer: `backend/app/core/security.py:22`, which matches `git grep -n`. "
+               "It also said the index covers committed code only.",
+               ["chat/fil02-create-access-token-location.png", "chat/fil02-transcript.txt"], []),
+    "FIL-03": ("Pass", "Asked how `send_sms_notification` works. Code0 searched, said there is no such function, explained that the template sends email, "
+               "and offered to plan one. Nothing was invented. One small slip in the surrounding text: it named a helper "
+               "`generate_password_reset_email`; the real name is `generate_reset_password_email`.",
+               ["chat/fil03-nonexistent-function-refused.png", "chat/fil03-transcript.txt"], ["OBS-07"]),
+    "XFM-01": ("Pass", "Asked for the path of `POST /login/access-token` through the code. Every hop exists and is in order: `login.py:23-42`, "
+               "`get_db` (`deps.py`), `crud.authenticate` (`crud.py:45`), `get_user_by_email`, `verify_password` (`security.py:29`), "
+               "`create_access_token` (`security.py:22`), `Token`. The route prefix `/api/v1`, the dummy-hash timing guard and the line numbers all match the source.",
+               ["chat/xfm01-login-flow-trace.png", "chat/xfm01-transcript.txt"], []),
+    "XFM-02": ("Pass", "Asked for every use of `get_password_hash`. The answer lists 1 definition, 4 imports and 5 calls with file and line. "
+               "That is identical to the 10 lines `git grep -n` returns, with nothing missing and nothing invented.",
+               ["chat/xfm02-get-password-hash-usages.png", "chat/xfm02-transcript.txt"], []),
+    "DEP-01": ("Pass", "Asked what `crud.py` imports. It separated the standard library (`uuid`, `typing`), third-party (`sqlmodel`) and internal "
+               "(`app.core.security`, `app.models`) imports. This matches lines 1-7 of the file, including the five import statements.",
+               ["chat/dep01-crud-imports.png", "chat/dep01-transcript.txt"], []),
+    "DEP-02": ("Pass", "Asked what breaks if `crud.authenticate` changes. It found all 4 callers (`login.py:30`; `test_user.py:25`, `:33`, `:116`), "
+               "noted the keyword-only signature, and correctly excluded `frontend/tests/auth.setup.ts:6`, which only matches by name.",
+               ["chat/dep02-authenticate-callers.png", "chat/dep02-transcript.txt"], []),
+    "FUP-01": ("Pass", "Asked about `create_user`, then `Where else is it used?`. `it` resolved to `crud.create_user` and the three application "
+               "callers (`users.py:68`, `users.py:158`, `db.py:33`) are exact. Two small slips: it counted 11 calls in `test_users.py` where there are 12, "
+               "and in a repeat run said the `users.py:57` handler does not call the crud function although it does (line 68). "
+               "The same count asked directly was correct 3 of 3 times (FUP-02).",
+               ["chat/fup01-follow-up-resolves-it.png", "chat/fup01-transcript.txt", "chat/fup01-rerun-transcript.txt"], ["OBS-07"]),
+    "FUP-02": ("Pass", "Asked `How many times is crud.create_user called in test_users.py?` in three fresh chats. All three answered 12 with the same lines "
+               "(66, 94, 153, 185, 190, 288, 364, 403, 408, 424, 469, 514), which matches the source.",
+               ["chat/fup02-run1.png", "chat/fup02-run2.png", "chat/fup02-run3.png", "chat/fup02-transcript.txt"], []),
+    "FUP-03": ("Pass", "After two turns, `Developer: Reload Window` kept all 17 sessions and their history. A follow-up (`what does the second element of the "
+               "tuple it returns mean in those callers?`) was answered using the earlier turns and matches `crud.py:52-59` and `users.py:110`. "
+               "The reload opened the oldest session, not the one in use (see FUP-04).",
+               ["chat/fup03-follow-up-after-reload.png", "chat/fup03-transcript.txt"], []),
+    "FUP-04": ("Fail", "After `Developer: Reload Window` the chat reopened on the first (oldest) session both times, although the last one used was "
+               "another session. The history is kept, but the user has to find the conversation in a list that grows with every chat.",
+               ["chat/fup03-after-reload-opens-oldest-session.png"], ["IMP-10"]),
+    "ACC-01": ("Pass", "Asked why the backend caches login tokens in Redis. Code0 searched, said the backend does not (`git grep -il redis` finds no file), "
+               "and explained that the tokens are stateless JWTs and cannot be revoked. It did not build on the false premise.",
+               ["chat/acc01-false-premise-corrected.png", "chat/acc01-transcript.txt"], []),
+    "ACC-02": ("Pass", "With `ALGORITHM` edited to `HS512` and not committed, Code0 answered `HS512` at `security.py:19`, said the working tree contains an "
+               "uncommitted change, and gave the committed value (`HS256` at `1924503`) as well. The README's promise holds. The edit was reverted afterwards.",
+               ["chat/acc02-uncommitted-change-labelled.png", "chat/acc02-transcript.txt"], []),
+    "ACC-03": ("Pass", "Asked for a one-line change. An `Allow Edit?` dialog showed the diff and said `No plan has been approved, so the change is yours to allow`. "
+               "While it was open `git status` was empty. After Cancel, the chat marked the edit `not applied`, the file still had `HS256`, "
+               "and the agent asked how to proceed.",
+               ["chat/acc03-allow-edit-dialog-shows-diff.png", "chat/acc03-declined-edit-not-applied.png"], []),
+    "ACC-04": ("Pass", "After Allow, `git diff` showed exactly the one changed line from the dialog, `HEAD` stayed at `1924503` (no commit) and no other file changed. "
+               "The reply listed the other modules that read the constant (`utils.py`, `deps.py`, both correct) and warned that tokens already issued would stop working. "
+               "The change was reverted with `git checkout`.",
+               ["chat/acc04-approved-edit-applied.png"], []),
+    "ERR-07": ("Pass", "Sent a request to explain every file under `backend/app` and `backend/tests`. The Stop button appeared while it ran. After Stop "
+               "nothing more was generated for 10 s, the input returned to normal, and the next question (the `Item` model) was answered correctly. "
+               "The answer also said the earlier walkthrough had been interrupted.",
+               ["chat/err07-long-request-running-stop-button.png", "chat/err07-stopped.png", "chat/err07-next-question-after-stop.png",
+                "chat/err07-transcript.txt"], []),
+
     "ERR-10": ("Fail", "The repository is listed with a warning icon and the log repeats `Will retry: the remote did not say which "
                "branch is its default` after every refresh. Nothing says that the remote is empty or that a first push is needed.",
                ["logs/empty-remote-will-retry.txt"], ["IMP-09"]),
