@@ -187,4 +187,21 @@ CASES = [
     case("GIT-03", "P3", "Functional", "Git Tree shows uncommitted changes",
          "A Git repository with a modified file", ["Run `CodeZero: Git Tree`", "Open the working-tree changes"],
          "The modified file and its diff are shown"),
+
+    # Added from exploratory testing (not part of the initial design)
+    case("ONB-09", "P2", "Exploratory", "A pending sign-in waits as long as the screen promises",
+         CLEAN, ["Run `CodeZero: Sign In`", "Leave the browser page without completing it", "Note what the CodeZero tab says and when it changes"],
+         "The attempt stays open, or the screen states the time limit up front"),
+    case("ONB-10", "P3", "Exploratory", "Sign Out when nobody is signed in",
+         CLEAN, ["Run `CodeZero: Sign Out`", "Confirm any prompt"],
+         "Reports that no account is signed in; no confirmation and no success message"),
+    case("REP-05", "P1", "Exploratory", "Show Repository in Graph from the Command Palette",
+         "A Git repository is open (also repeated with no folder)", ["Run `CodeZero: Show Repository in Graph`"],
+         "The repository is shown in the graph, or a message explains what is needed (for example sign-in)"),
+    case("ERR-09", "P2", "Exploratory", "Sign-in failures are recorded in the CodeZero output channel",
+         CLEAN, ["Cause a sign-in failure (timeout or invalid URL)", "Open View > Output > CodeZero"],
+         "The failure and its reason are logged, as the README troubleshooting table implies"),
+    case("GIT-04", "P4", "Exploratory", "Git Tree while the CodeZero tab is already open",
+         CLEAN, ["Run `CodeZero: Git Tree` repeatedly, also after `CodeZero: Tasks`"],
+         "The Git Tree (or its sign-in screen) is shown each time, consistent with the other view commands"),
 ]
