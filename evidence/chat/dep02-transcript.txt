@@ -1,0 +1,48 @@
+# DEP02 - Code0 chat transcript and independent check
+Code0 2.3.5, provider Claude / Sonnet 5.5, mode 'asks first'; repository fastapi/full-stack-fastapi-template @ 1924503.
+
+## Question 1
+If I change the signature of crud.authenticate, what would break? List every caller with file and line.
+
+## Code0 answer
+If I change the signature of crud.authenticate, what would break? List every caller with file and line.
+Found uses of
+authenticate
+Searched for
+authenticate
+Read
+login.py
+
+Changing crud.authenticate would break 4 call sites. The definition is at backend/app/crud.py:45:
+
+python
+def authenticate(*, session: Session, email: str, password: str) -> User | None:
+
+All parameters are keyword-only, so renaming or removing one fails with a TypeError at call time.
+
+Production caller (1)
+
+backend/app/api/routes/login.py:30 is in login_access_token, the POST /login/access-token endpoint. It calls crud.authenticate(session=session, email=form_data.username, password=form_data.password). It also relies on the return value being a User or None: lines 33–36 check not user and user.is_active. Changing the return type would break those checks.
+
+Test callers (3), all in backend/tests/crud/test_user.py
+
+Line 25, in test_authenticate_user: crud.authenticate(session=db, email=email, password=password). It then checks .email on the result.
+Line 33, in test_not_authenticate_user: the same call. It expects a falsy return for bad credentials.
+Line 116, in test_authenticate_user_with_bcrypt_upgrades_to_argon2: the same call. It relies on the function rehashing the password to argon2 as a side effect and committing it. It then runs db.refresh(...) and checks that hashed_password starts with $argon2. If you change the signature, keep that behavior.
+
+Not callers: frontend/tests/auth.setup.ts:6 only matches because the Playwright setup step is named "authenticate". It calls nothing in the backend directly. The other grep hits are docs about SMTP.
+
+Other notes
+
+The index and a grep of the working tree agree. There are no other indexed repositories, so nothing outside this checkout can call it.
+I found no dynamic calls such as getattr. Name-based search can't fully rule them out, but nothing suggests any.
+The generated frontend client calls the HTTP endpoint, not the Python function. A signature change alone won't affect it. A change to the endpoint's request or response shape would.
+9s · 2.3k tokens · 3 tools
+
+## Independent check (run in the repository)
+$ git grep -n 'authenticate(' -- backend frontend/tests | grep -v 'def test_'
+backend/app/api/routes/login.py:30:    user = crud.authenticate(
+backend/app/crud.py:45:def authenticate(*, session: Session, email: str, password: str) -> User | None:
+backend/tests/crud/test_user.py:25:    authenticated_user = crud.authenticate(session=db, email=email, password=password)
+backend/tests/crud/test_user.py:33:    user = crud.authenticate(session=db, email=email, password=password)
+backend/tests/crud/test_user.py:116:    authenticated_user = crud.authenticate(session=db, email=email, password=password)

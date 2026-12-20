@@ -1,0 +1,31 @@
+# ACC01 - Code0 chat transcript and independent check
+Code0 2.3.5, provider Claude / Sonnet 5.5, mode 'asks first'; repository fastapi/full-stack-fastapi-template @ 1924503.
+
+## Question 1
+Why does the backend cache login tokens in Redis, and where is that configured?
+
+## Code0 answer
+Why does the backend cache login tokens in Redis, and where is that configured?
+Searched CodeZero for
+redis
+Searched CodeZero for
+cache|token
+
+The backend doesn't cache login tokens in Redis, so there's no Redis configuration to point you to.
+
+I searched the checkout, including uncommitted changes, for "redis" and got no matches anywhere. The backend/app code doesn't have a token cache either.
+
+Login tokens are stateless JWTs:
+
+backend/app/api/routes/login.py:23-43: /login/access-token checks the credentials. It then returns a JWT from security.create_access_token, which expires after settings.ACCESS_TOKEN_EXPIRE_MINUTES.
+backend/app/api/deps.py:30-41: get_current_user decodes the JWT with settings.SECRET_KEY and the algorithm in security.ALGORITHM. It then loads the user from the database with session.get(User, ...).
+
+Nothing is stored server-side per token. The signature and expiry are the only checks. That's why this template needs no cache for logins. The flip side is that you can't revoke an individual token before it expires.
+
+If you saw Redis mentioned somewhere, it may be in another project, a fork, or a doc that doesn't match this code. If you want Redis-backed tokens, for revocation or sessions, that would be a new feature. I can plan it if you'd like.
+
+7s · 1.9k tokens · 2 tools
+
+## Independent check (run in the repository)
+$ git grep -il redis | wc -l
+0

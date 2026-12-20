@@ -1,0 +1,31 @@
+# ACC02 - Code0 chat transcript and independent check
+Code0 2.3.5, provider Claude / Sonnet 5.5, mode 'asks first'; repository fastapi/full-stack-fastapi-template @ 1924503.
+
+## Question 1
+Which algorithm is used to sign the JWT access tokens? Cite the file and line, and tell me which version of the code you are reading.
+
+## Code0 answer
+Which algorithm is used to sign the JWT access tokens? Cite the file and line, and tell me which version of the code you are reading.
+Searched for
+ALGORITHM|jwt\.encode
+Read the diff
+
+The JWT access tokens are signed with HS512 (HMAC-SHA512).
+
+backend/app/core/security.py:19 sets ALGORITHM = "HS512".
+backend/app/core/security.py:25 passes it to jwt.encode(to_encode, settings.SECRET_KEY, algorithm=ALGORITHM).
+
+Version of the code: I read the working tree on branch master, which includes an uncommitted change to this file. The last commit is 1924503. The committed version at that commit uses ALGORITHM = "HS256". The uncommitted diff changes that line to HS512.
+
+So the answer depends on which version you mean:
+
+Working tree (what I read and what would run locally): HS512.
+Committed master (1924503): HS256.
+
+The change is only in the working tree and hasn't been committed. The code0 index only covers committed code, so I read the file directly instead of going through it.
+
+5s · 1.8k tokens · 2 tools
+
+## Independent check (run in the repository)
+$ git show HEAD:backend/app/core/security.py | grep -n '^ALGORITHM'
+19:ALGORITHM = "HS256"

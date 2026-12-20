@@ -1,0 +1,93 @@
+# REP03 - Code0 chat transcript and independent check
+Code0 2.3.5, provider Claude / Sonnet 5.5, mode 'asks first'; repository fastapi/full-stack-fastapi-template @ 1924503.
+
+## Question 1
+Explain the structure of this repository and the purpose of each top-level folder
+
+## Code0 answer
+Explain the structure of this repository and the purpose of each top-level folder
+Listed files in
+full-stack-fastapi-template
+Read the overview of
+fastapi/full-stack-fastapi-template
+
+This is the official FastAPI full-stack template. It's a monorepo with a FastAPI backend, a React frontend and Docker Compose for running both. I read the layout from the directory tree and didn't open the files, so some of the descriptions below are inferred from folder names and common conventions.
+
+Top-level folders
+Folder	Purpose
+backend/	The Python API. app/ holds the FastAPI code (routes, models, config, DB access). tests/ has the pytest suite and scripts/ has helper scripts such as pre-start and test runners. alembic.ini points to the database migrations. It also has its own Dockerfile, pyproject.toml and README.
+frontend/	The React + TypeScript single-page app, built with Vite. src/ holds the code and public/ the static assets. tests/ and playwright.config.ts are for end-to-end tests. biome.json is the linter/formatter config. openapi-ts.config.ts configures generating a typed API client from the backend's OpenAPI schema. components.json suggests shadcn/ui components.
+packages/react-email/	A small workspace package for designing the transactional emails (password reset, etc.) in React. The backend presumably uses the output.
+scripts/	Repo-wide helper scripts. generate-client.sh regenerates the frontend API client. test.sh and test-local.sh run the full test stack. prepare_release.py and add_latest_release_date.py support the release process.
+hooks/	post_gen_project.py is a post-generation hook for when the repo is used as a project template (Copier or Cookiecutter-style).
+img/	Screenshots and social-preview images used in the README and docs.
+.github/	GitHub Actions workflows (workflows/, pr-push.yml, pr-submit.yml, latest-changes.yml, artifact-viewer.yml) and dependabot.yml.
+.agents/, .claude/	Skills and instructions for AI coding agents.
+.vscode/	Editor settings shared by the team.
+Top-level files
+Docker Compose:
+compose.yml is the base stack: backend, frontend, database and so on.
+compose.override.yml holds local development overrides.
+compose.deploy.yml is for deployment.
+Environment: .env holds the shared environment variables, such as DB credentials and the secret key.
+Python tooling: pyproject.toml and uv.lock define the uv workspace, and .python-version pins the Python version.
+JS tooling: package.json and bun.lock define the Bun workspace that ties together frontend/ and packages/.
+Lint hooks: .pre-commit-config.yaml configures the pre-commit hooks.
+Docs:
+README.md is the overview.
+development.md is the local development guide.
+deployment.md and deployment-docker-compose.md cover deployment.
+CONTRIBUTING.md is the contribution guide.
+release-notes.md is the changelog.
+LICENSE is the license.
+Ignore files: .gitignore, .dockerignore, .fastapicloudignore and .gitattributes.
+How it fits together
+backend/ serves the REST API and its OpenAPI schema.
+scripts/generate-client.sh turns that schema into a typed client in frontend/.
+frontend/ calls the API through that client.
+packages/react-email builds the email templates.
+The Compose files run everything together, with .github/ handling CI.
+
+I can go into any of these areas in more detail, for example the backend's app/ structure.
+
+11s · 2.8k tokens · 2 tools
+
+## Independent check (run in the repository)
+$ git ls-tree --name-only HEAD; ls .github
+.agents
+.claude
+.dockerignore
+.env
+.fastapicloudignore
+.gitattributes
+.github
+.gitignore
+.pre-commit-config.yaml
+.python-version
+.vscode
+CONTRIBUTING.md
+LICENSE
+README.md
+backend
+bun.lock
+compose.deploy.yml
+compose.override.yml
+compose.yml
+deployment-docker-compose.md
+deployment.md
+development.md
+frontend
+hooks
+img
+package.json
+packages
+pyproject.toml
+release-notes.md
+scripts
+uv.lock
+artifact-viewer.yml
+dependabot.yml
+latest-changes.yml
+pr-push.yml
+pr-submit.yml
+workflows

@@ -1,0 +1,34 @@
+# FIL01 - Code0 chat transcript and independent check
+Code0 2.3.5, provider Claude / Sonnet 5.5, mode 'asks first'; repository fastapi/full-stack-fastapi-template @ 1924503.
+
+## Question 1
+What is the responsibility of backend/app/core/security.py, and which functions does it define?
+
+## Code0 answer
+What is the responsibility of backend/app/core/security.py, and which functions does it define?
+Read
+security.py
+
+backend/app/core/security.py handles the app's two security primitives: password hashing and JWT access tokens.
+
+Module-level setup
+
+password_hash is a PasswordHash from pwdlib. It uses Argon2 first, with Bcrypt as a second hasher. Argon2 is used for new hashes. Because Bcrypt is also listed, older Bcrypt hashes still verify and can be upgraded.
+ALGORITHM = "HS256" is the signing algorithm for JWTs.
+
+Functions
+
+create_access_token(subject, expires_delta) -> str (line 22) builds a JWT. The payload has an exp expiry (now in UTC plus expires_delta) and a sub claim (the subject as a string). It signs the token with settings.SECRET_KEY using HS256.
+verify_password(plain_password, hashed_password) -> tuple[bool, str | None] (line 29) calls verify_and_update. It returns whether the password matches. It also returns a new hash if the stored one should be upgraded, for example a Bcrypt hash that should move to Argon2. Otherwise the second value is None.
+get_password_hash(password) -> str (line 35) hashes a plaintext password with the configured hasher.
+
+I read this from the working tree. I didn't check which modules call these functions.
+
+5s · 1.8k tokens · 1 tool
+
+## Independent check (run in the repository)
+$ git grep -n '^def \|^ALGORITHM' -- backend/app/core/security.py
+backend/app/core/security.py:19:ALGORITHM = "HS256"
+backend/app/core/security.py:22:def create_access_token(subject: str | Any, expires_delta: timedelta) -> str:
+backend/app/core/security.py:29:def verify_password(
+backend/app/core/security.py:35:def get_password_hash(password: str) -> str:

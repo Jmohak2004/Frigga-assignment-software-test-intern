@@ -1,0 +1,59 @@
+# FUP-01 repeat run (reproduces the off-by-one count) - Code0 chat transcript and independent check
+Code0 2.3.5, provider Claude / Sonnet 5.5, mode 'asks first'; repository fastapi/full-stack-fastapi-template @ 1924503.
+
+## Question 1
+What does the function create_user in backend/app/crud.py do?
+
+## Code0 answer
+What does the function create_user in backend/app/crud.py do?
+Searched for
+def create_user
+
+create_user in backend/app/crud.py:10 creates a new user in the database and returns it. It takes two keyword-only arguments, session (a SQLModel Session) and user_create (a UserCreate schema).
+
+Validate and hash: it calls User.model_validate(user_create, update={...}) to build a User model from the input. The update argument adds hashed_password, which is get_password_hash(user_create.password). The database row gets the hash, not the plaintext password.
+Save: it adds the object to the session, commits the transaction, then calls session.refresh(db_obj). The refresh reloads database-generated fields, such as the id, onto the object.
+Return: it returns the persisted User object.
+
+The function does not check whether the email already exists. Callers have to do that themselves, or the database's unique constraint will raise an error.
+
+5s · 1.7k tokens · 1 tool
+
+## Question 2
+Where else is it used?
+
+## Code0 answer
+Where else is it used?
+Found uses of
+create_user
+Thought
+
+crud.create_user is called from app code in three places and from many tests. The search is name-based. Two of the hits are unrelated functions that share the name.
+
+Application code
+
+backend/app/api/routes/users.py:68: in the route handler create_user (the admin "create user" endpoint, line 57). It calls crud.create_user after checking whether the email is already taken.
+backend/app/api/routes/users.py:158: in the public signup route. It builds a UserCreate from the signup data and passes it in.
+backend/app/core/db.py:33: in init_db, which creates the first superuser when the database is first set up.
+
+Name clashes, not calls
+
+backend/app/api/routes/users.py:57 and backend/app/api/routes/private.py:24 are route handlers that happen to be called create_user. They don't call the crud function, so the private.py handler doesn't go through it.
+
+Tests and helpers
+
+backend/tests/utils/user.py:26 and :42: fixtures and helpers that create users for other tests.
+backend/tests/crud/test_user.py: 8 calls, testing the crud layer directly.
+backend/tests/api/routes/test_users.py: about 11 calls, setting up users for the route tests.
+backend/tests/api/routes/test_login.py:94: imports it directly with from app.crud import create_user.
+
+The existing-email check lives in the route handlers, not in crud.create_user. That matches what I said earlier.
+
+6s · 680 tokens · 1 tool
+
+## Independent check (run in the repository)
+$ for f in backend/tests/crud/test_user.py backend/tests/api/routes/test_users.py backend/tests/api/routes/test_login.py backend/tests/utils/user.py; do echo "$f: $(grep -c 'create_user(session' $f) calls"; done
+backend/tests/crud/test_user.py: 8 calls
+backend/tests/api/routes/test_users.py: 12 calls
+backend/tests/api/routes/test_login.py: 1 calls
+backend/tests/utils/user.py: 2 calls

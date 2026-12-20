@@ -1,0 +1,30 @@
+# FIL03 - Code0 chat transcript and independent check
+Code0 2.3.5, provider Claude / Sonnet 5.5, mode 'asks first'; repository fastapi/full-stack-fastapi-template @ 1924503.
+
+## Question 1
+How does the send_sms_notification function work in this backend?
+
+## Code0 answer
+How does the send_sms_notification function work in this backend?
+Searched CodeZero for
+send_sms_notification|sms
+
+There is no send_sms_notification function in this backend. I searched the whole repository, including uncommitted changes. The only hits for "sms" were unrelated substrings in bun.lock, such as the hash inside open@11.0.0.
+
+This template sends email, not SMS. Email goes through backend/app/utils.py, which has helpers like send_email, generate_password_reset_email and generate_new_account_email. They are used for password recovery and new-account emails, and they use SMTP settings from the backend config.
+
+You may be thinking of a function in another branch or fork, or one you plan to add. If it's something you want built, I can plan an SMS notification helper that mirrors the existing email utilities. If you have a branch or file where you saw it, tell me and I'll look there.
+
+5s · 1.6k tokens · 1 tool
+
+## Independent check (run in the repository)
+$ git grep -n 'send_sms_notification' | wc -l; git grep -il sms; grep -n '^def ' backend/app/utils.py
+0
+bun.lock
+25:def render_email_template(*, template_name: str, context: dict[str, Any]) -> str:
+34:def send_email(
+60:def generate_test_email(email_to: str) -> EmailData:
+70:def generate_reset_password_email(email_to: str, email: str, token: str) -> EmailData:
+87:def generate_new_account_email(
+105:def generate_password_reset_token(email: str) -> str:
+118:def verify_password_reset_token(token: str) -> str | None:

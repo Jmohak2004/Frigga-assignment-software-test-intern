@@ -1,0 +1,50 @@
+# XFM01 - Code0 chat transcript and independent check
+Code0 2.3.5, provider Claude / Sonnet 5.5, mode 'asks first'; repository fastapi/full-stack-fastapi-template @ 1924503.
+
+## Question 1
+Trace what happens in the backend from a POST to /login/access-token until the token is returned. Name each file and function in order.
+
+## Code0 answer
+Trace what happens in the backend from a POST to /login/access-token until the token is returned. Name each file and function in order.
+Searched CodeZero for
+access-token|def login_access_token|def authent…
+Read 4 files
+
+I traced this by reading the code. I didn't run the endpoint. The full path is /api/v1/login/access-token. The router is mounted under settings.API_V1_STR, and tokenUrl in deps.py confirms that prefix.
+
+Routing. The request goes to login_access_token in backend/app/api/routes/login.py:23-42, which is registered with @router.post("/login/access-token").
+Dependencies. FastAPI resolves these before the handler body runs:
+SessionDep is Depends(get_db) from backend/app/api/deps.py:21-26. get_db opens a Session(engine) and yields it. engine comes from app/core/db.py.
+form_data is OAuth2PasswordRequestForm. FastAPI parses the form-encoded body into it, so username holds the email and password holds the password.
+crud.authenticate (backend/app/crud.py:45) is called with the email and password. It does three things:
+It calls get_user_by_email (crud.py:34), which runs a SQLModel select(User).where(User.email == email).
+If no user is found, it runs verify_password(password, DUMMY_HASH) anyway, so response time doesn't reveal whether the email exists. Then it returns None.
+If a user is found, it calls verify_password (backend/app/core/security.py:29). That calls password_hash.verify_and_update(...) from pwdlib, which accepts Argon2 or bcrypt hashes. If the stored hash is outdated, it returns a new one. authenticate then saves that hash with session.add, commit and refresh. If the password doesn't match, it returns None. Otherwise it returns the user.
+Checks back in the handler (login.py:33-36). If authenticate returned None, the handler raises HTTPException(400, "Incorrect email or password"). If user.is_active is false, it raises HTTPException(400, "Inactive user").
+Token creation (login.py:37-41). The handler builds timedelta(minutes=settings.ACCESS_TOKEN_EXPIRE_MINUTES), with settings from app/core/config.py. It then calls security.create_access_token(user.id, expires_delta=...) (security.py:22). That function:
+builds the payload {"exp": now(UTC) + delta, "sub": str(user.id)};
+signs it with jwt.encode(..., settings.SECRET_KEY, algorithm="HS256");
+returns the JWT string.
+Response. The handler wraps the string in Token(access_token=...). Token is defined in app/models.py. FastAPI serializes it as the JSON response.
+
+The token is used later by get_current_user in deps.py:30. That function reads it through reusable_oauth2, decodes it with the same SECRET_KEY and algorithm, and loads the user.
+
+11s · 2.9k tokens · 5 tools
+
+## Independent check (run in the repository)
+$ grep -n 'login_access_token\|crud.authenticate\|create_access_token\|Inactive user\|Incorrect email' backend/app/api/routes/login.py; grep -n 'def authenticate\|def get_user_by_email\|DUMMY_HASH' backend/app/crud.py; grep -n 'def get_db\|def get_current_user\|tokenUrl' backend/app/api/deps.py; grep -n 'def verify_password\|def create_access_token' backend/app/core/security.py
+24:def login_access_token(
+30:    user = crud.authenticate(
+34:        raise HTTPException(status_code=400, detail="Incorrect email or password")
+36:        raise HTTPException(status_code=400, detail="Inactive user")
+39:        access_token=security.create_access_token(
+90:        raise HTTPException(status_code=400, detail="Inactive user")
+34:def get_user_by_email(*, session: Session, email: str) -> User | None:
+42:DUMMY_HASH = "$argon2id$v=19$m=65536,t=3,p=4$MjQyZWE1MzBjYjJlZTI0Yw$YTU4NGM5ZTZmYjE2NzZlZjY0ZWY3ZGRkY2U2OWFjNjk"
+45:def authenticate(*, session: Session, email: str, password: str) -> User | None:
+50:        verify_password(password, DUMMY_HASH)
+17:    tokenUrl=f"{settings.API_V1_STR}/login/access-token"
+21:def get_db() -> Generator[Session]:
+30:def get_current_user(session: SessionDep, token: TokenDep) -> User:
+22:def create_access_token(subject: str | Any, expires_delta: timedelta) -> str:
+29:def verify_password(
