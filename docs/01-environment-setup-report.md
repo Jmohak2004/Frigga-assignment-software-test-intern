@@ -11,7 +11,7 @@
 | VS Code | 1.151.1 (5333c1dd) |
 | Code0 extension | `frigga.code0` 2.3.5, build 53 (944a9ce), installed from the Marketplace |
 | Default browser | Safari |
-| Authentication | Signed out. One sign-in attempt timed out (see BUG-002) |
+| Authentication | Signed out. Sign-in was started but never completed, so no account was connected |
 | Chat provider | None connected |
 
 Code0 link: <https://marketplace.visualstudio.com/items?itemName=frigga.code0>
