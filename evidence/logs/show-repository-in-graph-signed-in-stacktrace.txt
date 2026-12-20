@@ -1,0 +1,6 @@
+# Extension-host log, same TypeError while signed in with the repository indexed (local paths replaced by <sandbox>; times local)
+2026-12-21 03:30:40.500 [error] TypeError: Cannot read properties of undefined (reading 'toLowerCase')
+	at Mm (<sandbox>/ext/frigga.code0-2.3.5/dist/extension.js:79:17971)
+	at lQ (<sandbox>/ext/frigga.code0-2.3.5/dist/extension.js:1043:10914)
+	at <sandbox>/ext/frigga.code0-2.3.5/dist/extension.js:1069:2599
+	at async zh._executeContributedCommand (file:///Applications/Visual%20Studio%20Code.app/Contents/Resources/app/out/vs/workbench/api/node/extensionHostProcess.js:168:49474) code0.openRepoGraph {"value":"frigga.code0","_lower":"frigga.code0"}

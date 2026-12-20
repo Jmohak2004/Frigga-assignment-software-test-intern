@@ -1,0 +1,7 @@
+# CodeZero output channel (UTC). Two local repositories shown with a warning; repository names replaced.
+# The remote of the submission repository was checked: git ls-remote --heads origin returns 0 branches (nothing pushed yet). The other remote was not checked.
+# 'Will retry' lines in this session: 2
+22:06:12.767  index <second repository>: the remote did not say which branch is its default
+22:06:12.767  index <second repository>: Will retry: the remote did not say which branch is its default
+22:06:12.770  index <submission repository>: the remote did not say which branch is its default
+22:06:12.770  index <submission repository>: Will retry: the remote did not say which branch is its default

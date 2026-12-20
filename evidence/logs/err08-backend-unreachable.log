@@ -1,0 +1,23 @@
+# CodeZero output channel with code0.backendUrl=http://127.0.0.1:9 (UTC); the session stays authenticated
+22:04:06.931  build: 2.3.5+53 (944a9ce)
+22:04:06.941  update: check skipped — fetch failed
+22:04:06.962  update: check failed — Could not reach code0-backend (fetch failed).
+22:04:06.986  startup: opened the chat
+22:04:07.035  index: could not tell which organisation this session is in — Could not reach code0-backend (fetch failed).
+22:04:07.188  agent: could not list repositories (Could not reach code0-backend (fetch failed).)
+22:04:07.363  auth: checking (accounts=https://ai.frigga.cloud identity=https://auth.frigga.cloud/api/v1/identity)
+22:04:07.377  discovery: 4 local repositories (4 with a remote) in 170ms
+22:04:07.520  auth: session renewed
+22:04:07.562  auth: authenticated
+22:04:07.562  discovery: cache cleared (user refreshed the files view)
+22:04:07.614  identity: could not resolve the signed-in user — Could not reach code0-backend (fetch failed).
+22:04:07.637  agent: no MCP token (Could not reach code0-backend (fetch failed).) — using the access token
+22:04:07.638  identity: could not resolve the signed-in user — Could not reach code0-backend (fetch failed).
+22:04:07.645  agent: could not list repositories (Could not reach code0-backend (fetch failed).)
+22:04:07.814  discovery: 4 local repositories (4 with a remote) in 149ms
+22:04:07.839  agent: could not list repositories (Could not reach code0-backend (fetch failed).)
+22:04:07.841  agent: could not build the organisation map (Could not reach code0-backend (fetch failed).)
+22:04:07.845  agent: could not list repositories (Could not reach code0-backend (fetch failed).)
+22:04:08.389  probe: 73 commands, 1 MCP servers in 758ms
+22:04:33.933  allowance: could not be read (Could not reach code0-backend (fetch failed).) — not blocking
+22:05:15.020  allowance: could not be read (Could not reach code0-backend (fetch failed).) — not blocking

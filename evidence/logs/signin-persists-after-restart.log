@@ -1,0 +1,8 @@
+# CodeZero output channel, profile used for sign-in: first signed-out and first authenticated line of each VS Code session (UTC)
+--- session started 16:44:31.701
+16:44:32.423  auth: signedOut
+--- session started 21:49:36.557
+21:49:37.274  auth: signedOut
+21:54:00.635  auth: authenticated
+--- session started 21:57:31.711
+21:57:32.519  auth: authenticated

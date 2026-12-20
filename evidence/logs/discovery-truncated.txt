@@ -4,3 +4,7 @@
 16:58:56.357  discovery: search stopped early — read 4000 directories. Narrow code0.repoScanRoots or lower code0.repoScanDepth.
 16:58:56.357  discovery: search stopped early — read 4000 directories. Narrow code0.repoScanRoots or lower code0.repoScanDepth.
 16:58:56.359  discovery: 5 local repositories (4 with a remote) in 184ms
+
+# Signed in, code0.repoScanRoots=["/Applications"], code0.repoScanDepth=8 (UTC)
+22:10:20.793  discovery: search stopped early — read 4000 directories. Narrow code0.repoScanRoots or lower code0.repoScanDepth.
+22:10:23.943  discovery: search stopped early — read 4000 directories. Narrow code0.repoScanRoots or lower code0.repoScanDepth.
