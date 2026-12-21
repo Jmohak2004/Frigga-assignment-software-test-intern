@@ -1,0 +1,3 @@
+Planned mode, plan requested and submitted, not yet approved (test clone of the FastAPI template):
+$ git status --short --branch
+## master...origin/master

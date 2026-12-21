@@ -1,0 +1,152 @@
+Code0 task commits contain other tasks' work (BUG-009). Five runs on the FastAPI template at 1924503. (The plan numbered 4 was never approved; it served BUG-011.)
+
+================ Run 1: check could not run; 'Commit anyway' pressed for both tasks ================
+$ git status --short   (right after the first 'Commit anyway')
+[]
+
+$ git log --format='%h | %s%n%b' --stat 1924503..HEAD
+--- 1052186 | Add get_token_expiry_minutes to security.py
+code0 work 6b28c18f9fdaa47ee653ad4e, task 61165c41
+
+Co-authored-by: Code-Zero <codezero@frigga.cloud>
+
+
+ .code0/tasks/6b28c18f9fdaa47ee653ad4e.md | 15 +++++++++++++++
+ backend/app/api/routes/login.py          |  3 +--
+ backend/app/core/security.py             |  4 ++++
+ 3 files changed, 20 insertions(+), 2 deletions(-)
+
+$ after the second 'Commit anyway' (task d18781cb)
+$ git status --short
+[]
+$ git log --oneline 1924503..HEAD
+1052186 Add get_token_expiry_minutes to security.py
+$ git reflog --date=iso HEAD | head -3
+1052186 HEAD@{2026-12-21 11:42:15 +0530}: commit: Add get_token_expiry_minutes to security.py
+1924503 HEAD@{2026-12-21 11:38:18 +0530}: checkout: moving from master to code0/token-expiry-minutes-helper
+1924503 HEAD@{2026-12-20 22:15:41 +0530}: clone: from https://github.com/fastapi/full-stack-fastapi-template.git
+
+================ Run 2: only task 1 marked complete; 'Commit anyway' for task 1 ================
+Second reproduction. Plan has 2 tasks on separate files; only task 1 is marked complete.
+$ git status --short   (before pressing Commit anyway)
+ M backend/app/core/security.py
+ M backend/app/utils.py
+?? .code0/
+
+$ git status --short   (after)
+[]
+$ git log --format='%h | %s%n%b' --stat 1924503..HEAD
+--- fbd7c6b | Add TOKEN_TYPE constant to security.py
+code0 work 6b28c3921b66acaa64cfc93a, task 8db9bd69
+
+Co-authored-by: Code-Zero <codezero@frigga.cloud>
+
+
+ .code0/tasks/6b28c3921b66acaa64cfc93a.md | 15 +++++++++++++++
+ backend/app/core/security.py             |  1 +
+ backend/app/utils.py                     |  2 ++
+ 3 files changed, 18 insertions(+)
+
+================ Run 3 (after a restart): check PASSED, automatic commit ================
+Plan with a check that passes. Task 1 marked complete (automatic commit); task 2 edited but left open.
+
+$ git log --format="%h | %s%n%b" --stat 1924503..HEAD
+--- 01a9aa8 | Add QA_TASK_ONE to security.py
+code0 work 6b28c7229fdaa47ee653b1dd, task f3893f03
+
+Co-authored-by: Code-Zero <codezero@frigga.cloud>
+
+
+ .code0/tasks/6b28c7229fdaa47ee653b1dd.md | 15 +++++++++++++++
+ backend/app/core/security.py             |  1 +
+ backend/app/utils.py                     |  2 ++
+ 3 files changed, 18 insertions(+)
+$ git show HEAD -- backend/app/utils.py
+diff --git a/backend/app/utils.py b/backend/app/utils.py
+index d59aefc..75e4c04 100644
+--- a/backend/app/utils.py
++++ b/backend/app/utils.py
+@@ -15,6 +15,8 @@ from app.core.config import settings
+ logging.basicConfig(level=logging.INFO)
+ logger = logging.getLogger(__name__)
+ 
++QA_TASK_TWO = 2
++
+ 
+ @dataclass
+ class EmailData:
+$ git reflog --date=iso -2
+01a9aa8 HEAD@{2026-12-21 12:01:46 +0530}: commit: Add QA_TASK_ONE to security.py
+1924503 HEAD@{2026-12-21 11:59:34 +0530}: checkout: moving from master to code0/qa-task-constants
+
+$ git status --short   (right after the commit; Code0 has rewritten its own task note)
+ M .code0/tasks/6b28c7229fdaa47ee653b1dd.md
+
+================ Run 5 (after a restart): the user's own files, present before approval ================
+Before approving the plan, the tester (not the agent) edited README.md and created my-private-notes.txt.
+
+$ git status --short --branch   (before approval)
+## master...origin/master
+ M README.md
+?? my-private-notes.txt
+
+Plan: one task, add a constant to security.py. Check passed. Code0 committed on its own:
+$ git log --format="%h | %s%n%b" --stat 1924503..HEAD
+--- 9829cbd | Add QA_BANNER = 1 to security.py
+code0 work 6b28c90218b0984e7714cd52, task 3d9215fe
+
+Co-authored-by: Code-Zero <codezero@frigga.cloud>
+
+
+ .code0/tasks/6b28c90218b0984e7714cd52.md | 14 ++++++++++++++
+ README.md                                |  2 ++
+ backend/app/core/security.py             |  1 +
+ my-private-notes.txt                     |  2 ++
+ 4 files changed, 19 insertions(+)
+$ git show HEAD -- my-private-notes.txt README.md
+diff --git a/README.md b/README.md
+index ff78358..d1554ec 100644
+--- a/README.md
++++ b/README.md
+@@ -86,3 +86,5 @@ Check the file [release-notes.md](./release-notes.md).
+ ## License
+ 
+ The Full Stack FastAPI Template is licensed under the terms of the MIT license.
++
++<!-- QA: my own half-finished README edit -->
+diff --git a/my-private-notes.txt b/my-private-notes.txt
+new file mode 100644
+index 0000000..4f15b43
+--- /dev/null
++++ b/my-private-notes.txt
+@@ -0,0 +1,2 @@
++my private scratch notes - not meant for git
++TODO: ask about the staging password (dummy text for QA)
+
+================ Run 6 (after another restart): a dummy key file created after approval ================
+After a restart of VS Code. The tester created local-api-key.txt AFTER approving the plan, before Run all.
+
+$ git status --short   (before Run all)
+?? .code0/
+?? local-api-key.txt
+
+Plan: one task, add a constant to security.py. Check passed. Code0 committed on its own:
+$ git log --format="%h | %s%n%b" --stat 1924503..HEAD
+--- 33f4b1a | Add QA_SWEEP = 1 to security.py
+code0 work 6b28caca1b66acaa64cfcfd9, task a37c021d
+
+Co-authored-by: Code-Zero <codezero@frigga.cloud>
+
+
+ .code0/tasks/6b28caca1b66acaa64cfcfd9.md | 14 ++++++++++++++
+ backend/app/core/security.py             |  1 +
+ local-api-key.txt                        |  1 +
+ 3 files changed, 16 insertions(+)
+$ git show HEAD -- local-api-key.txt
+diff --git a/local-api-key.txt b/local-api-key.txt
+new file mode 100644
+index 0000000..232361a
+--- /dev/null
++++ b/local-api-key.txt
+@@ -0,0 +1 @@
++api_key=DUMMY-not-a-real-key

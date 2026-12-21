@@ -1,0 +1,14 @@
+BUG: one click on 'merge' in a branch row changes the current branch with no confirmation
+
+$ git reflog --date=iso master
+1052186 master@{2026-12-21 11:49:49 +0530}: merge code0/token-expiry-minutes-helper: Fast-forward
+1924503 master@{2026-12-21 11:48:48 +0530}: reset: moving to origin/master
+1052186 master@{2026-12-21 11:48:37 +0530}: merge code0/token-expiry-minutes-helper: Fast-forward
+1924503 master@{2026-12-20 22:15:41 +0530}: clone: from https://github.com/fastapi/full-stack-fastapi-template.git
+
+Each 'merge' entry is one click in Code0's Git Tree. The 'reset' entry is the tester undoing the first one.
+
+Third run, after a restart of VS Code (branch code0/token-type-and-docstring):
+$ git reflog --date=iso master | head -2
+fbd7c6b master@{2026-12-21 11:58:18 +0530}: merge code0/token-type-and-docstring: Fast-forward
+1924503 master@{2026-12-21 11:53:06 +0530}: reset: moving to origin/master

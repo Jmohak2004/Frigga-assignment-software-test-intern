@@ -1,0 +1,6 @@
+Search of the signed-in test profile (VS Code user data and HOME, extensions and the Keychain excluded)
+for JSON Web Tokens. Only file paths are listed, never contents.
+
+$ find <profile> -type f -size -5M | xargs grep -lE 'eyJ[A-Za-z0-9_-]{10,}\.eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}'
+<profile>/home/.cache/tombi/https/pypi.org/pypi/pyjwt/json/__index__.json
+(end of matches)
