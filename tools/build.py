@@ -161,6 +161,33 @@ def build_coverage():
         "No case is Blocked: chat and plan cases were run on the tester's own Claude CLI."]))
 
 
+def build_readme():
+    """Fill the marked tables in README.md, so its numbers come from the same data as the reports."""
+    text = (ROOT / "README.md").read_text(encoding="utf-8")
+    p, f_, b, t = totals(CASES)
+    folded = lambda title, body: f"<details>\n<summary>{title}</summary>\n\n{body}\n\n</details>"
+    blocks = {
+        "results": f"**{t} test cases: {p} Pass, {f_} Fail, {b} Blocked. {len(BUGS)} defects, {len(IMPROVEMENTS)} usability "
+                   f"improvements, {len(FEATURE_REQUESTS)} feature requests.** Defects by severity: {severity_line()}.",
+        "coverage": table(COVERAGE_HEADERS, coverage_rows()),
+        "defects": table(["ID", "Defect", "Severity", "Priority"],
+                         [[f"[{x['id']}](bug-reports/{x['id']}.md)", x["title"], x["severity"], x["priority"]]
+                          for x in by_severity()]),
+        "suggestions": "\n\n".join([
+            folded(f"{len(IMPROVEMENTS)} usability improvements (not defects)",
+                   table(["ID", "Suggestion", "From"], IMPROVEMENTS)),
+            folded(f"{len(FEATURE_REQUESTS)} feature requests", table(["ID", "Request"], FEATURE_REQUESTS))]),
+        "cases": folded(f"Index of all {t} test cases",
+                        table(["ID", "Scenario", "Priority", "Status"],
+                              [[c["id"], c["scenario"], c["priority"], RESULTS[c["id"]]["status"]] for c in ORDER])),
+    }
+    for name, body in blocks.items():
+        start, end = f"<!-- {name}:start -->", f"<!-- {name}:end -->"
+        head, rest = text.split(start)
+        text = f"{head}{start}\n{body}\n{end}{rest.split(end)[1]}"
+    write("README.md", text)
+
+
 def build_xlsx(path):
     from openpyxl import Workbook
     from openpyxl.styles import Alignment, Font, PatternFill
@@ -285,6 +312,7 @@ if __name__ == "__main__":
     build_cases()
     build_bugs()
     build_coverage()
+    build_readme()
     if "--office" in sys.argv:
         (ROOT / "submission").mkdir(exist_ok=True)
         build_xlsx(ROOT / "submission" / "Code0_QA_TestCases_Bugs.xlsx")
