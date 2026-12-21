@@ -1,9 +1,11 @@
 # Code0 usage reflection
 
 Five examples of using Code0, each checked against something that does not depend on Code0 (`git grep`, the source files,
-`git diff`, `git log`). The chat was connected to the tester's own Claude CLI (Sonnet 5.5, `asks first` mode) and about 25
-questions were asked on the FastAPI template. The Session Usage panel showed 91k tokens for the day, which also includes
-the unrequested feature-naming run in OBS-05.
+`git diff`, `git log`). The chat was connected to the tester's own Claude CLI (Sonnet 5.5, medium effort). About 25
+questions were asked and six plans were made on the FastAPI template; Session Usage came to about 130k tokens,
+including the unrequested feature-naming run in OBS-05.
+
+**What I took away:** trust its reading, check its counts, and check its commits.
 
 ## 1. Tracing a flow and finding usages: accurate, with line numbers
 
@@ -33,9 +35,23 @@ the unrequested feature-naming run in OBS-05.
 - **Independently verified:** while the `Allow Edit?` dialog was open `git status` was empty; after Cancel the file still
   said `HS256` and the chat marked the edit `not applied`. After Allow, `git diff` showed exactly the one line from the
   dialog, `HEAD` did not move and no other file changed. Both edits were reverted with `git checkout`.
-- **Takeaway:** the safety promise holds in both directions. This is the behaviour I would most want to keep in a regression suite.
+- **In plan mode too:** nothing was written while a plan waited (PLN-01), and a command that differed from the declared one
+  was held for approval (PLN-04).
+- **Takeaway:** the approval promise held in every trial. This is the behaviour I would most want to keep in a regression suite.
 
-## 4. Numbers and labels in generated views: the weak spot
+## 4. Planned work and task commits: the biggest risk
+
+- **Tested:** small plans taken through approval, `Run all` and the commit, with my own uncommitted edit and an untracked
+  notes file present (PLN-06 to PLN-08).
+- **Expected:** per the README, each task's work is committed under the task's title on the approved branch, so my own files
+  and unfinished tasks stay out.
+- **Independently verified:** the chat said `I haven't committed it`. `git log --stat` showed a commit, `9829cbd`, holding
+  four files: the constant, Code0's task note, my README edit and my never-tracked notes file. After a restart a dummy
+  `api_key` file was committed the same way ([git output](../evidence/logs/bug009-task-commit-git-output.txt)).
+- **Takeaway:** never take the chat's or the panel's word for what was committed. Until BUG-009 is fixed I would run plans
+  only on a clean tree and read `git show --stat` before pushing.
+
+## 5. Numbers and labels in generated views: the weak spot
 
 - **Tested:** the Graph tab and the REST API feature in the Functions tab.
 - **Expected:** modules, edges and counts that exist in the source.
@@ -47,18 +63,10 @@ the unrequested feature-naming run in OBS-05.
 - **Takeaway:** structure is trustworthy, but counts and labels in the generated views need an independent check.
   Asking the same count directly three times (FUP-02) was a cheap and effective way to catch drift.
 
-## 5. Sign-in flow
-
-- **Tested:** starting, retrying, cancelling, restarting and abandoning sign-in, and finally completing it.
-- **Expected:** a standard browser sign-in that survives a slow first-time user, with a screen that tells the truth.
-- **Independently verified:** the browser URL uses PKCE and a state value with a loopback return address. The screen was
-  not taken at its word: `lsof` showed whether a listener was really waiting, and the time limit was measured.
-- **Takeaway:** the protocol choice is sound. The screen can claim nothing is pending while the listener is still open
-  (BUG-002), and a real first-time user, setting up an account, was told the editor "stopped waiting". My first reading,
-  that sign-in gave up too quickly, was wrong: it waits a reasonable 20 minutes, so that defect was withdrawn.
-
 ## Other checks that shaped the findings
 
+- **Sign-in** was checked with `lsof` and a stopwatch, not by trusting the screen. That showed the screen can claim nothing is
+  pending while the listener is open (BUG-002), and it also disproved my own first finding, that sign-in gave up too soon.
 - **Git Tree and Files view** matched `git log --all --date-order` and `git ls-tree` (GIT-01, REP-02), and showed an uncommitted change (GIT-03).
 - **`Show Repository in Graph` crashes** with a `TypeError` signed out and signed in, while the Graph tab shows the same repository (BUG-001).
 - **Unreachable backend** gave a clear error, kept the session, and recovered after the setting was restored (ERR-08).
@@ -67,5 +75,6 @@ the unrequested feature-naming run in OBS-05.
 
 ## What I would test next
 
-Larger repositories and monorepo cases, the plan and Tasks flow with an approved plan, the other agent CLIs, and a repeat of
-the broad `where else is it used` question on several symbols to see how often counts drift.
+BUG-009 with more git states (staged changes, a dirty tree when the branch is created, `.gitignore` rules), pushing to a
+disposable remote, the other agent CLIs, larger repositories and monorepos, and a repeat of the broad `where else is it
+used` question on several symbols to see how often counts drift.

@@ -5,7 +5,7 @@ Evaluate the functionality, accuracy, reliability and usability of the Code0 VS 
 
 ## Scope
 **In:** installation, onboarding, authentication, repository indexing, Files view, chat, function tracing,
-code graph, Git Tree, settings, commands, error handling and recovery.
+code graph, plans and tasks (approval, checks, commits), Git Tree and its branch actions, settings, commands, error handling and recovery.
 
 **Out:** QA of the fixture repository; reverse engineering of the extension (its licence forbids it, so
 all testing is black-box, using the UI, the public manifest and README, and observable logs and files);
@@ -13,7 +13,9 @@ load testing or security probing of Frigga's hosted services.
 
 ## Approach
 - **Black-box**, against the published README and manifest as the specification.
-- **Test types:** smoke, functional, negative, reliability (repeat runs), usability.
+- **Test types:** smoke, functional, negative, reliability (repeat runs), usability, and one security check (token storage).
+- **Two rounds:** designed cases first, then exploratory testing of everything that writes (edits, commits, branches),
+  since mistakes there cost the most.
 - **Accuracy oracle:** every factual claim in a Code0 answer is checked against the source with tools
   that do not depend on Code0 (`git`, `grep`, reading the file). Code0 is never used to verify itself.
 - **Non-determinism:** AI questions used for consistency checks are asked three times in fresh chats.
@@ -52,3 +54,4 @@ improvement entry; evidence links valid.
 | Sign-in or organisation access unavailable | Execute all signed-out cases first |
 | Non-deterministic AI answers | Repeat runs, judge facts not wording |
 | 72-hour time box | Core workflows and high-severity areas first |
+| Testing features that write to the repository | A disposable clone with pushing disabled; dummy values only for keys and private files |

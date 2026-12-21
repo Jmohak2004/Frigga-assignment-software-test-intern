@@ -14,21 +14,27 @@ Practical assessment for the Software Test Engineer Intern role at Frigga Cloud,
 
 ## Results
 
-**60 test cases: 44 Pass, 16 Fail, 0 Blocked. 8 defects, 10 usability improvements, 2 feature requests.**
+**77 test cases: 53 Pass, 24 Fail, 0 Blocked. 12 defects, 18 usability improvements, 3 feature requests.**
+
+**Verdict:** reading code is Code0's strength and its approval prompts held in every trial. Its task commits are not
+safe to rely on yet.
+
 The defects to read first:
 
-- [BUG-001](bug-reports/BUG-001.md): a documented command fails with a raw JavaScript `TypeError`.
+- [BUG-009](bug-reports/BUG-009.md) (S1): a task commit sweeps up your own uncommitted files, including untracked ones,
+  and the chat says nothing was committed.
+- [BUG-010](bug-reports/BUG-010.md): one click in the branch list merges with no confirmation.
 - [BUG-002](bug-reports/BUG-002.md): a live sign-in attempt is shown as not started, inviting the user to break it.
+- [BUG-001](bug-reports/BUG-001.md): a documented command fails with a raw JavaScript `TypeError`.
 - [BUG-003](bug-reports/BUG-003.md): sign-in failures are missing from the log that the README tells users to check.
-- [BUG-007](bug-reports/BUG-007.md): the Functions tab reports 18 routes where the source has 23.
 
 ## Scope reached
 
 Installation, onboarding, configuration, commands, error handling, repository indexing, the Files view, the code graph,
-function tracing, Git Tree and the chat were tested, first signed out and then signed in on the FastAPI template.
+function tracing, chat, plans and task commits, and Git Tree with its branch actions, on the FastAPI template.
 Chat answers were checked line by line against the source (18 answers, 15 with no error; three small slips are recorded as
-[OBS-07](bug-reports/README.md)). The edit-approval promise held in both directions. Only the Claude CLI was used as
-provider; the other agent CLIs, the plan and Tasks flow and other operating systems were not tested.
+[OBS-07](bug-reports/README.md)). The signed-out defects were also run against the previous release, 2.3.4. Only the
+Claude CLI was used as provider. Other agent CLIs, pushing and other operating systems were not tested.
 
 The repository opened inside Code0 is only a test fixture and is not itself being assessed.
 

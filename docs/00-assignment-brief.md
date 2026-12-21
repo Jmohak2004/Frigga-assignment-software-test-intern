@@ -26,6 +26,7 @@ The repository opened in VS Code is only the environment Code0 is pointed at. It
 | R14 | Separate defects from usability improvements and feature requests | `bug-reports/README.md` |
 | R15 | Retesting and regression | `docs/04-retest-and-regression.md` |
 | R16 | Code0 usage reflection with 3 to 5 examples | `docs/05-code0-usage-reflection.md` |
+| Beyond the brief | Planning, approval, task commits and Git workflows | test cases, areas `PLN` and `GIT` |
 
 ## Evaluation weights
 
