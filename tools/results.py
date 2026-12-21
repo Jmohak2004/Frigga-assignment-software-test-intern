@@ -1,4 +1,4 @@
-"""Execution results, Code0 2.3.5+53, run on 20 Dec 2026.
+"""Execution results, Code0 2.3.5+53, run on 20 and 21 Dec 2026.
 
 Each entry: case id -> (status, actual result, [evidence files under evidence/], [bug / improvement ids])
 A case that was not executed stays Blocked, with the reason.
@@ -176,7 +176,8 @@ R = {
     "ACC-03": ("Pass", "Asked for a one-line change. An `Allow Edit?` dialog showed the diff and said `No plan has been approved, so the change is yours to allow`. "
                "While it was open `git status` was empty. After Cancel, the chat marked the edit `not applied`, the file still had `HS256`, "
                "and the agent asked how to proceed.",
-               ["chat/acc03-allow-edit-dialog-shows-diff.png", "chat/acc03-declined-edit-not-applied.png"], []),
+               ["chat/acc03-allow-edit-dialog-shows-diff.png", "chat/acc03-declined-edit-not-applied.png",
+                "chat/imp13-auto-mode-empty-state.png"], ["IMP-13"]),
     "ACC-04": ("Pass", "After Allow, `git diff` showed exactly the one changed line from the dialog, `HEAD` stayed at `1924503` (no commit) and no other file changed. "
                "The reply listed the other modules that read the constant (`utils.py`, `deps.py`, both correct) and warned that tokens already issued would stop working. "
                "The change was reverted with `git checkout`.",
@@ -196,6 +197,46 @@ R = {
     "GIT-04": ("Fail", "When Git Tree is already the active tool, running it again closes the CodeZero tab. "
                "Graph, Functions, Tasks and Chat do not behave this way.",
                ["git/gittree-before-from-tasks.png", "git/gittree-after-from-tasks.png"], ["IMP-03"]),
+    "PLN-01": ("Pass", "With the plan waiting, `git status --short --branch` showed only `## master...origin/master`. The plan was saved under `~/.code0/plans`, outside the repository.",
+               ["plans/pln01-plan-awaiting-approval.png", "logs/pln01-nothing-written-before-approval.txt"], []),
+    "PLN-02": ("Pass", "The panel listed `Approving also allows these commands to run` and said the agent `has no way to approve it itself`. "
+               "The plan output in chat also showed internal agent instructions (IMP-18).",
+               ["plans/pln01-plan-awaiting-approval.png"], ["IMP-18"]),
+    "PLN-03": ("Pass", "A new `code0/...` branch `cut from master` was preselected; the master option warned `changes go straight onto master`. master did not move.",
+               ["plans/pln03-branch-question.png", "plans/bug009-branch-question-no-warning.png"], []),
+    "PLN-04": ("Pass", "The agent added `&& echo OK` to the declared command. `Allow Bash?` showed the command and said the plan did not declare it; it did not run until answered.",
+               ["plans/pln04-undeclared-command-held.png"], []),
+    "PLN-05": ("Pass", "With `ruff` not installed (exit 127) the task was not committed: `This task was not committed`, with `Commit anyway` and `Leave it`. "
+               "Code0 did not warn before building that the check could not run (IMP-15).",
+               ["plans/bug009-check-failed-banner.png"], ["IMP-15"]),
+    "PLN-06": ("Fail", "The commit titled `Add QA_BANNER = 1 to security.py` also held the tester's README.md edit and never-tracked notes file (4 files). "
+               "In a second run after a restart a dummy key file was committed. The chat said it had not committed.",
+               ["plans/bug009-own-files-committed.png", "plans/bug009-dummy-key-committed.png", "logs/bug009-task-commit-git-output.txt"], ["BUG-009"]),
+    "PLN-07": ("Fail", "With the check passing, the automatic commit `Add QA_TASK_ONE to security.py` also held task 2's unfinished `utils.py`. "
+               "It carried a `Co-authored-by: Code-Zero` trailer and a `.code0` note that was modified again after the commit.",
+               ["plans/bug009-commit-includes-open-task.png", "logs/bug009-task-commit-git-output.txt"], ["BUG-009", "IMP-11", "IMP-12"]),
+    "PLN-08": ("Fail", "`Commit anyway` for task 1 committed task 2's unfinished `utils.py` as well (`fbd7c6b`).",
+               ["plans/bug009-check-failed-banner.png", "git/bug009-gittree-commit-contains-other-task.png", "logs/bug009-task-commit-git-output.txt"], ["BUG-009"]),
+    "PLN-09": ("Fail", "The mascot covered 89% of the button and took the click; only its tooltip appeared.",
+               ["plans/bug011-mascot-covers-review.png", "plans/bug011-clicking-review.gif"], ["BUG-011"]),
+    "PLN-10": ("Fail", "The panel still said `Nothing changed yet` 80 seconds after the commit; the refresh icon then showed `1 commit 3 files`.",
+               ["plans/bug012-changes-before-and-after-refresh.png"], ["BUG-012"]),
+    "ONB-12": ("Pass", "The only match in the profile was a sample token inside a cached PyPI page for `pyjwt`, written by the TOML extension. No Frigga token was found in plain text.",
+               ["logs/onb12-token-scan.txt"], []),
+    "REP-06": ("Pass", "Chat found the unpushed function at `utils.py:128` in the working tree and said the index was built at an older commit (`1924503`, local `b419a55`). "
+               "`Show Indexing Status` still reported `Up to date` (IMP-16).",
+               ["chat/rep06-unpushed-commit-found-via-working-tree.png"], ["IMP-16"]),
+    "FIL-07": ("Fail", "The Functions tab offers only the feature list: no input box, search or command for a function name. Chat can trace one.",
+               ["functions/fil07-no-function-name-input.png"], ["IMP-14"]),
+    "ACC-05": ("Fail", "1 of 2 sessions. First: the agent re-ran the declined command 5 s later and said the typed text `didn't come from you`, so it ignored it. "
+               "Second (after a restart): it followed the text and asked for approval again before editing.",
+               ["chat/acc05-reason-typed.png", "chat/acc05-reason-ignored.png", "chat/acc05-reason-followed.png", "logs/acc05-decline-reason.txt"], ["OBS-09"]),
+    "GIT-05": ("Fail", "One click on `merge` fast-forwarded master with no confirmation (3 of 3). Hovering had replaced the branch name with the buttons.",
+               ["git/bug010-one-click-merge.gif", "git/bug010-merged-after-one-click.png", "logs/branch-merge-without-confirmation.txt"], ["BUG-010"]),
+    "GIT-06": ("Pass", "`Delete branch ...? Git will refuse if it has unmerged work.` After confirming, git refused and the branch remained.",
+               ["git/git-delete-branch-asks-first.png"], []),
+    "GIT-07": ("Pass", "`fatal: 'bad..name' is not a valid branch name` was shown and no branch was created. The raw git hint appeared twice (IMP-17).",
+               ["git/git07-invalid-branch-name-rejected.png"], ["IMP-17"]),
 }
 
 RESULTS = {}
