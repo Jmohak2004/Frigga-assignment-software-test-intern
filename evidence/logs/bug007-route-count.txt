@@ -1,0 +1,10 @@
+Route decorators per entry file, fastapi/full-stack-fastapi-template @ 1924503
+
+$ git grep -cE '@router\.(get|post|put|patch|delete)' -- backend/app/api/routes
+backend/app/api/routes/items.py:5
+backend/app/api/routes/login.py:5
+backend/app/api/routes/private.py:1
+backend/app/api/routes/users.py:10
+backend/app/api/routes/utils.py:2
+
+Total: 23   (the Functions tab shows 18)

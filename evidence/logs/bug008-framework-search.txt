@@ -1,0 +1,7 @@
+Framework check, fastapi/full-stack-fastapi-template @ 1924503
+
+$ git grep -niE '\b(express|fastify)\b' -- . ':!*lock*' ':!release-notes.md'
+(no matches)
+
+$ git grep -n 'from fastapi import' -- backend/app | wc -l
+8

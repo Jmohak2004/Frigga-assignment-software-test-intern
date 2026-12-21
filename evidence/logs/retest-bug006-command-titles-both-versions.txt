@@ -1,0 +1,15 @@
+Command titles that use 'Code Zero', read from each version's package.json (BUG-006 retest).
+
+== 2.3.5: 5 of 22 commands
+Code Zero: Add a Repository to Your Team's Graph
+Code Zero: Share This Window's Repositories with Your Team
+Code Zero: Remove a Repository
+Code Zero: Re-index a Repository
+Code Zero: Show Indexing Status
+
+== 2.3.4: 5 of 22 commands
+Code Zero: Add a Repository to Your Team's Graph
+Code Zero: Share This Window's Repositories with Your Team
+Code Zero: Remove a Repository
+Code Zero: Re-index a Repository
+Code Zero: Show Indexing Status

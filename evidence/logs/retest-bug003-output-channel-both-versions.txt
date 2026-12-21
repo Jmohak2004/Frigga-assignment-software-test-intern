@@ -1,0 +1,43 @@
+CodeZero output channel after the failed sign-in ('not a url'), clean profiles, signed out (BUG-003 retest).
+
+== Code0 2.3.5
+06:23:38.985  build: 2.3.5+53 (944a9ce)
+06:23:39.034  update: check failed — Not signed in to CodeZero.
+06:23:39.347  first run: opened the panel and the sidebar
+06:23:40.095  agent: could not list repositories (Not signed in to CodeZero.)
+06:23:40.101  auth: checking (accounts=not a url identity=https://auth.frigga.cloud/api/v1/identity)
+06:23:40.143  files: Sign in to CodeZero to see your organisation's repositories. (Not signed in to CodeZero.)
+06:23:40.169  auth: signedOut
+06:23:40.543  discovery: 4 local repositories (3 with a remote) in 442ms
+06:23:40.546  files: Sign in to CodeZero to see your organisation's repositories. (Not signed in to CodeZero.)
+06:23:41.161  files: Sign in to CodeZero to see your organisation's repositories. (Not signed in to CodeZero.)
+06:24:41.007  code0 telemetry: send failed (Not signed in to CodeZero.); 0 turn(s) held, retrying in 5s
+06:24:46.011  code0 telemetry: send failed (Not signed in to CodeZero.); 0 turn(s) held, retrying in 10s
+06:24:56.021  code0 telemetry: send failed (Not signed in to CodeZero.); 0 turn(s) held, retrying in 20s
+06:25:16.026  code0 telemetry: send failed (Not signed in to CodeZero.); 0 turn(s) held, retrying in 40s
+06:25:56.034  code0 telemetry: send failed (Not signed in to CodeZero.); 0 turn(s) held, retrying in 80s
+06:25:58.049  discovery: cache cleared (user refreshed the files view)
+06:25:58.049  auth: checking (accounts=https://ai.frigga.cloud identity=https://auth.frigga.cloud/api/v1/identity)
+06:25:58.050  auth: signedOut
+06:25:58.052  files: Sign in to CodeZero to see your organisation's repositories. (Not signed in to CodeZero.)
+06:25:58.259  discovery: 4 local repositories (3 with a remote) in 185ms
+lines mentioning 'Invalid URL' or a sign-in failure: 0
+
+== Code0 2.3.4
+06:23:37.479  build: 2.3.4+52 (9cb6095)
+06:23:37.512  update: check failed — Not signed in to CodeZero.
+06:23:37.697  update: 2.3.4+52 → 2.3.5+53 available
+06:23:37.839  first run: opened the panel and the sidebar
+06:23:37.861  files: Sign in to CodeZero to see your organisation's repositories. (Not signed in to CodeZero.)
+06:23:38.809  discovery: 4 local repositories (3 with a remote) in 571ms
+06:23:39.301  agent: could not list repositories (Not signed in to CodeZero.)
+06:23:39.480  auth: checking (accounts=not a url identity=https://auth.frigga.cloud/api/v1/identity)
+06:23:39.484  auth: signedOut
+06:23:40.211  files: Sign in to CodeZero to see your organisation's repositories. (Not signed in to CodeZero.)
+06:23:41.167  files: Sign in to CodeZero to see your organisation's repositories. (Not signed in to CodeZero.)
+06:26:09.701  discovery: cache cleared (user refreshed the files view)
+06:26:09.702  auth: checking (accounts=https://ai.frigga.cloud identity=https://auth.frigga.cloud/api/v1/identity)
+06:26:09.702  auth: signedOut
+06:26:09.704  files: Sign in to CodeZero to see your organisation's repositories. (Not signed in to CodeZero.)
+06:26:09.897  discovery: 4 local repositories (3 with a remote) in 169ms
+lines mentioning 'Invalid URL' or a sign-in failure: 0
